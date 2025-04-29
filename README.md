@@ -1,2 +1,2 @@
-fix existing bookmarks & search engines not being loaded after clearing cookies
-add a "favorite" button to bookmarks, which insterts "Favorites, " so it is the first category in the bookmark's 'categories' parameter. The "Favorites" category should always be at the top of the categories view on the start page.
+- Fix existing bookmarks & search engines not being loaded after clearing cookies
+- Add a "favorite" button to bookmarks, which insterts "Favorites, " so it is the first category in the bookmark's 'categories' parameter. The "Favorites" category should always be at the top of the categories view on the start page.
