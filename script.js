@@ -6,7 +6,7 @@ function updateClock() {
         minute: '2-digit', 
         second: '2-digit', 
         hour12: false, 
-        timeZone: 'Europe/Berlin' 
+        timeZone: 'Europe/Berlin' // Adjust the timezone as needed!
     });
 }
 updateClock();
@@ -30,10 +30,47 @@ document.getElementById('searchForm').addEventListener('submit', function (e) {
     }
 });
 
+function toggleSearchDropdown() {
+    const dropdown = document.getElementById('searchDropdown');
+    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    document.addEventListener('click', function handler(e) {
+        if (!dropdown.contains(e.target) && !e.target.classList.contains('search-dropdown-toggle')) {
+            dropdown.style.display = 'none';
+            document.removeEventListener('click', handler);
+        }
+    });
+}
+
+function searchWithEngine(engineUrl) {
+    const query = document.querySelector('input[name="q"]').value;
+    if (!query) return;
+    window.location.href = engineUrl + encodeURIComponent(query);
+    document.getElementById('searchDropdown').style.display = 'none';
+}
+
+function handleSearchSubmit(event) {
+    const engineUrl = document.getElementById('searchEngineUrl').value;
+    const query = document.querySelector('input[name="q"]').value;
+    if (engineUrl && query) {
+        window.location.href = engineUrl + encodeURIComponent(query);
+        document.getElementById('searchEngineUrl').value = '';
+        event.preventDefault();
+        return false;
+    }
+    else if (query) {
+        window.location.href = currentSearchURL + encodeURIComponent(query);
+        event.preventDefault();
+        return false;
+    }
+    event.preventDefault();
+    return false;
+}
+
 function updateSearchEngine() {
-    const searchEngineUrl = document.getElementById('searchEngineSelect').value;
+    const searchEngineUrl = document.getElementById('searchEngineUrl').value;
     document.getElementById('searchForm').setAttribute('data-search-url', searchEngineUrl);
 }
+updateSearchEngine();
 
 function toggleSettings() {
     const backdrop = document.getElementById('backdrop');
@@ -48,7 +85,6 @@ function toggleSettings() {
         backdrop.style.display = "block";
     }
 }
-document.getElementById('backdrop').addEventListener('click', toggleSettings);
 
 function editBookmark(index, name, url, category) {
     document.getElementById('edit_bookmark_index').value = index;
@@ -74,5 +110,3 @@ function editSearchEngine(index, name, url) {
 function closeEditSearchEngineModal() {
     document.getElementById('editSearchEngineModal').style.display = 'none';
 }
-
-updateSearchEngine();

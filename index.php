@@ -3,6 +3,7 @@ session_start();
 
 $_SESSION['bookmarks'] = $_SESSION['bookmarks'] ?? [];
 $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
+$DEMO_MODE = false; // Set to true to enable demo mode, DISABLE THIS IF YOU ARE GOING TO USE THIS FOR YOURSELF
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -11,8 +12,13 @@ function dataPath($filename) {
     return __DIR__ . '/data/' . $filename;
 }
 
-if (!isset($_SESSION['bookmarks'])) {
-    $bookmarksFile = dataPath('bookmarks.json');
+if (empty($_SESSION['bookmarks'])) {
+    if ($DEMO_MODE) {
+        $bookmarksFile = dataPath('demo_bookmarks.json');
+    } else {
+        $bookmarksFile = dataPath('bookmarks.json');
+    }
+
     if (file_exists($bookmarksFile)) {
         $_SESSION['bookmarks'] = json_decode(file_get_contents($bookmarksFile), true) ?: [];
         foreach ($_SESSION['bookmarks'] as &$bookmark) {
@@ -21,34 +27,55 @@ if (!isset($_SESSION['bookmarks'])) {
                 $bookmark['image'] = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
             }
         }
+        unset($bookmark);
     } else {
-        $_SESSION['bookmarks'] = [
-            ["name" => "Google", "url" => "https://google.com", "category" => "Search", "image" => "https://icons.duckduckgo.com/ip3/google.com.ico"],
-            ["name" => "YouTube", "url" => "https://youtube.com", "category" => "Entertainment", "image" => "https://icons.duckduckgo.com/ip3/youtube.com.ico"],
-            ["name" => "GitHub", "url" => "https://github.com", "category" => "Development", "image" => "https://icons.duckduckgo.com/ip3/github.com.ico"],
-            ["name" => "Wikipedia", "url" => "https://wikipedia.org", "category" => "Knowledge", "image" => "https://icons.duckduckgo.com/ip3/wikipedia.org.ico"],
-            ["name" => "Stack Overflow", "url" => "https://stackoverflow.com", "category" => "Development", "image" => "https://icons.duckduckgo.com/ip3/stackoverflow.com.ico"],
-            ["name" => "Reddit", "url" => "https://reddit.com", "category" => "Social Media", "image" => "https://icons.duckduckgo.com/ip3/reddit.com.ico"]
-        ];
+        $_SESSION['bookmarks'] = [];
+
         if (!is_dir(__DIR__ . '/data')) {
             mkdir(__DIR__ . '/data', 0755, true);
         }
-        file_put_contents($bookmarksFile, json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT));
+
+        if (!$DEMO_MODE) {
+            $result = file_put_contents(
+                dataPath('bookmarks.json'),
+                json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+            );
+
+            if ($result === false) {
+                die('Error saving bookmarks: Check directory permissions');
+            }
+
+            cleanupUploads(); 
+        }
     }
 }
 
-if (!isset($_SESSION['search_engines'])) {
-    $searchEnginesFile = dataPath('search_engines.json');
+if (empty($_SESSION['search_engines'])) {
+    if ($DEMO_MODE) {
+        $searchEnginesFile = dataPath('demo_search_engines.json');
+    } else {
+        $searchEnginesFile = dataPath('search_engines.json');
+    }
+
     if (file_exists($searchEnginesFile)) {
         $_SESSION['search_engines'] = json_decode(file_get_contents($searchEnginesFile), true) ?? [];
     } else {
-        $_SESSION['search_engines'] = [
-            ["name" => "Google", "url" => "https://google.com/search?q="],
-            ["name" => "DuckDuckGo", "url" => "https://duckduckgo.com/?q="],
-            ["name" => "Bing", "url" => "https://bing.com/search?q="],
-            ["name" => "YouTube", "url" => "https://youtube.com/results?search_query="]
-        ];
-        file_put_contents($searchEnginesFile, json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT));
+        $_SESSION['search_engines'] = [];
+
+        if (!is_dir(__DIR__ . '/data')) {
+            mkdir(__DIR__ . '/data', 0755, true);
+        }
+
+        if (!$DEMO_MODE) {
+            $result = file_put_contents(
+                dataPath('search_engines.json'),
+                json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
+            );
+
+            if ($result === false) {
+                die('Error saving search engines: Check directory permissions');
+            }
+         }
     }
 }
 
@@ -58,52 +85,65 @@ if (!isset($_SESSION['default_search_engine']) && !empty($_SESSION['search_engin
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['add_bookmark'])) {
-        $imagePath = handleImageUpload('bookmark_image');
-        if (!$imagePath) {
-            $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
-            $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
-        }
+        $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
+        $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
+
         $newBookmark = [
             "name" => $_POST['bookmark_name'],
             "url" => $_POST['bookmark_url'],
             "category" => $_POST['bookmark_category'],
             "image" => $imagePath
         ];
-        $_SESSION['bookmarks'][] = $newBookmark;
-        $result = file_put_contents(
-            dataPath('bookmarks.json'),
-            json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
-        );
-        if ($result === false) {
-            die('Error saving bookmarks: Check directory permissions');
-        }
 
-        cleanupUploads(); 
+        $_SESSION['bookmarks'][] = $newBookmark;
+
+        if (!$DEMO_MODE) {
+            $result = file_put_contents(
+                dataPath('bookmarks.json'),
+                json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+            );
+
+            if ($result === false) {
+                die('Error saving bookmarks: Check directory permissions');
+            }
+
+            cleanupUploads(); 
+        }
     }
     
     if (isset($_POST['edit_bookmark'])) {
         $index = $_POST['bookmark_index'];
         if (isset($_SESSION['bookmarks'][$index])) {
-            $imagePath = handleImageUpload('bookmark_image');
+            if ($DEMO_MODE) {
+                $imagePath = null;
+            } else {
+                $imagePath = handleImageUpload('bookmark_image');
+            }
+
             if (!$imagePath) {
                 $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
                 $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
             }
+
             $_SESSION['bookmarks'][$index] = [
                 "name" => $_POST['bookmark_name'],
                 "url" => $_POST['bookmark_url'],
                 "category" => $_POST['bookmark_category'],
                 "image" => $imagePath
             ];
-            $result = file_put_contents(
-                dataPath('bookmarks.json'),
-                json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
-            );
-            if ($result === false) {
-                die('Error saving bookmarks: Check directory permissions');
-            }
 
-            cleanupUploads(); 
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('bookmarks.json'),
+                    json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+                );
+
+                if ($result === false) {
+                    die('Error saving bookmarks: Check directory permissions');
+                }
+
+                cleanupUploads(); 
+            }
         }
     }
     
@@ -117,7 +157,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_dir('data')) {
             mkdir('data', 0755, true);
         }
-        file_put_contents(dataPath('search_engines.json'), json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT));
+
+        if (!$DEMO_MODE) {
+            $result = file_put_contents(
+                dataPath('search_engines.json'),
+                json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
+            );
+
+            if ($result === false) {
+                die('Error saving search engines: Check directory permissions');
+            }
+        }
     }
     
     if (isset($_POST['edit_search_engine'])) {
@@ -134,7 +184,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['default_search_engine'] = $_POST['search_engine_name'];
             }
             
-            file_put_contents(dataPath('search_engines.json'), json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT));
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('search_engines.json'),
+                    json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
+                );
+
+                if ($result === false) {
+                    die('Error saving search engines: Check directory permissions');
+                }
+            }
         }
     }
     
@@ -146,9 +205,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $index = $_POST['bookmark_index'];
         if (isset($_SESSION['bookmarks'][$index])) {
             array_splice($_SESSION['bookmarks'], $index, 1);
-            file_put_contents(dataPath('bookmarks.json'), json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT));
+
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('bookmarks.json'),
+                    json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+                );
+
+                if ($result === false) {
+                    die('Error saving search engines: Check directory permissions');
+                }
+
+                cleanupUploads(); 
+            }
         }
-        cleanupUploads(); 
     }
     
     if (isset($_POST['delete_search_engine'])) {
@@ -160,7 +230,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 
                 array_splice($_SESSION['search_engines'], $index, 1);
-                file_put_contents(dataPath('search_engines.json'), json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT));
+
+                if (!$DEMO_MODE) {
+                    $result = file_put_contents(
+                        dataPath('search_engines.json'),
+                        json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
+                    );
+
+                    if ($result === false) {
+                        die('Error saving search engines: Check directory permissions');
+                    }
+                }
+            }
+        }
+    }
+
+    if (isset($_POST['move_search_engine_up'])) {
+        $index = (int)$_POST['search_engine_index'];
+        if ($index > 0 && isset($_SESSION['search_engines'][$index])) {
+            $tmp = $_SESSION['search_engines'][$index - 1];
+            $_SESSION['search_engines'][$index - 1] = $_SESSION['search_engines'][$index];
+            $_SESSION['search_engines'][$index] = $tmp;
+
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('search_engines.json'),
+                    json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
+                );
+                if ($result === false) {
+                    die('Error saving search engines: Check directory permissions');
+                }
+            }
+        }
+    }
+
+    if (isset($_POST['move_search_engine_down'])) {
+        $index = (int)$_POST['search_engine_index'];
+        if ($index < count($_SESSION['search_engines']) - 1 && isset($_SESSION['search_engines'][$index])) {
+            $tmp = $_SESSION['search_engines'][$index + 1];
+            $_SESSION['search_engines'][$index + 1] = $_SESSION['search_engines'][$index];
+            $_SESSION['search_engines'][$index] = $tmp;
+
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('search_engines.json'),
+                    json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
+                );
+                if ($result === false) {
+                    die('Error saving search engines: Check directory permissions');
+                }
             }
         }
     }
@@ -170,7 +288,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 function handleImageUpload($fieldName) {
-    if (isset($_FILES[$fieldName])) {
+    if (isset($_FILES[$fieldName]) && !$DEMO_MODE) {
         $file = $_FILES[$fieldName];
         
         if ($file['error'] !== UPLOAD_ERR_OK) return null;
@@ -265,34 +383,44 @@ foreach ($_SESSION['search_engines'] as $engine) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Start Page</title>
+    <title>New Tab</title>
+    <!--link rel="icon" href="favicon.ico" type="image/x-icon"-->
+    <link id="dynamic-favicon" rel="icon" href="">
     <link rel="stylesheet" href="styles.css">
+    <script src="initial.js"></script>
+    <script>
+        const currentSearchURL = "<?php echo $currentSearchURL; ?>";
+    </script>
 </head>
 <body>
-<div class="container">
+    <div class="container">
         <div class="header">
             <div class="clock" id="clock"></div>
             <div class="date" id="date"></div>
         </div>
         
         <div class="search-container">
-            <form action="" method="GET" id="searchForm" class="search-form">
+            <form action="" method="GET" id="searchForm" class="search-form" onsubmit="return handleSearchSubmit(event);">
                 <input type="text" name="q" placeholder="Search the web..." class="search-input" autocomplete="off" autofocus>
-                <button type="submit" class="search-button">Search</button>
+
+                <div class="search-button-group">
+                    <button type="submit" class="search-button">Search</button>
+                    <button type="button" class="search-dropdown-toggle" onclick="toggleSearchDropdown()">▼</button>
+                    <div id="searchDropdown" class="search-dropdown">
+                        <?php foreach ($_SESSION['search_engines'] as $engine): ?>
+                            <div class="search-dropdown-item" 
+                                onclick="searchWithEngine('<?php echo htmlspecialchars($engine['url']); ?>')">
+                                <?php echo htmlspecialchars($engine['name']); ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <input type="hidden" id="searchEngineUrl" name="engine_url" value="">
             </form>
-            <div class="search-options">
-                <select id="searchEngineSelect" onchange="updateSearchEngine()">
-                    <?php foreach ($_SESSION['search_engines'] as $engine): ?>
-                        <option value="<?php echo htmlspecialchars($engine['url']); ?>" 
-                            <?php echo ($engine['name'] === $_SESSION['default_search_engine']) ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($engine['name']); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
         </div>
         
         <div class="bookmarks-container">
+            <h2 class="bookmarks-title">Bookmarks</h2>
             <?php foreach ($categories as $category): ?>
                 <div class="category">
                     <h2 class="category-title"><?php echo htmlspecialchars($category); ?></h2>
@@ -303,10 +431,11 @@ foreach ($_SESSION['search_engines'] as $engine) {
                             if (in_array($category, $bookmarkCategories)): 
                             ?>
                                 <div class="bookmark-item">
-                                    <img src="<?php echo $bookmark['image']; ?>" class="bookmark-image">
                                     <a href="<?php echo htmlspecialchars($bookmark['url']); ?>" class="bookmark-link">
+                                        <img src="<?php echo $bookmark['image']; ?>" class="bookmark-image">
                                         <?php echo htmlspecialchars($bookmark['name']); ?>
                                     </a>
+
                                     <div class="bookmark-actions">
                                         <button type="button" class="edit-bookmark" 
                                                 onclick="editBookmark(<?php echo $index; ?>, 
@@ -314,10 +443,10 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                                 '<?php echo addslashes(htmlspecialchars($bookmark['url'])); ?>', 
                                                 '<?php echo addslashes(htmlspecialchars($bookmark['category'])); ?>')" 
                                                 title="Edit bookmark">✏️</button>
-                                        <form method="post" style="display: inline;">
-                                            <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
-                                            <button type="submit" name="delete_bookmark" class="delete-bookmark" title="Delete bookmark">×</button>
-                                        </form>
+                                                <form method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this bookmark?');">
+                                                    <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
+                                                    <button type="submit" name="delete_bookmark" class="delete-bookmark" title="Delete bookmark">×</button>
+                                                </form>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -335,6 +464,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <h3>Edit Bookmark</h3>
                     <button class="modal-close" onclick="closeEditBookmarkModal()">×</button>
                 </div>
+
                 <form method="post" action="" enctype="multipart/form-data">
                     <input type="hidden" id="edit_bookmark_index" name="bookmark_index">
 
@@ -350,14 +480,21 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                     <div class="form-group">
                         <label for="bookmark_image">Image (optional):</label>
-                        <input type="file" id="bookmark_image" name="bookmark_image" accept="image/*,.svg">
+                        <input 
+                            type="file" 
+                            id="bookmark_image" 
+                            name="bookmark_image" 
+                            accept="image/*,.svg"
+                            <?php if ($DEMO_MODE): ?>
+                                disabled
+                                title="File uploads are disabled in demo mode"
+                            <?php endif; ?>
+                        >
                     </div>
 
                     <div class="form-group">
                         <label for="edit_bookmark_category">Categories (comma-separated):</label>
-
                         <input type="text" id="edit_bookmark_category" name="bookmark_category" list="categories" required>
-
                         <datalist id="edit_categories">
                             <?php foreach ($categories as $category): ?>
                                 <option value="<?php echo htmlspecialchars($category); ?>">
@@ -376,69 +513,85 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <h3>Edit Search Engine</h3>
                     <button class="modal-close" onclick="closeEditSearchEngineModal()">×</button>
                 </div>
+
                 <form method="post" action="">
                     <input type="hidden" id="edit_search_engine_index" name="search_engine_index">
+
                     <div class="form-group">
                         <label for="edit_search_engine_name">Name:</label>
                         <input type="text" id="edit_search_engine_name" name="search_engine_name" required>
                     </div>
+
                     <div class="form-group">
                         <label for="edit_search_engine_url">Search URL:</label>
                         <input type="text" id="edit_search_engine_url" name="search_engine_url" required>
                     </div>
+
                     <button type="submit" name="edit_search_engine">Save Changes</button>
                 </form>
             </div>
         </div>
         
-        <div id="backdrop" style="display:none;"></div>
-        <div id="settingsPopup" style="display:none;">
+        <div id="backdrop"></div>
+        <div id="settingsPopup">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button class="modal-close" onclick="toggleSettings()">×</button>
+            </div>
+
             <div id="settingsContent" class="settings-content modal-container">
-                <h2>Settings</h2>
-                                
                 <div class="form-grid">
                     <div class="form-section">
                         <h3>Add Bookmark</h3>
+
                         <form method="post" action="">
                             <div class="form-group">
                                 <label for="bookmark_name">Name:</label>
                                 <input type="text" id="bookmark_name" name="bookmark_name" required>
                             </div>
+
                             <div class="form-group">
                                 <label for="bookmark_url">URL:</label>
                                 <input type="text" id="bookmark_url" name="bookmark_url" required placeholder="https://">
                             </div>
+
                             <div class="form-group">
                                 <label for="bookmark_category">Categories (comma-separated):</label>
                                 <input type="text" id="bookmark_category" name="bookmark_category" list="categories" required>
+
                                 <datalist id="categories">
                                     <?php foreach ($categories as $category): ?>
                                         <option value="<?php echo htmlspecialchars($category); ?>">
                                     <?php endforeach; ?>
                                 </datalist>
                             </div>
+
                             <button type="submit" name="add_bookmark">Add Bookmark</button>
                         </form>
                     </div>
                                     
                     <div class="form-section">
                         <h3>Add Search Engine</h3>
+
                         <form method="post" action="">
                             <div class="form-group">
                                 <label for="search_engine_name">Name:</label>
                                 <input type="text" id="search_engine_name" name="search_engine_name" required>
                             </div>
+
                             <div class="form-group">
                                 <label for="search_engine_url">Search URL:</label>
                                 <input type="text" id="search_engine_url" name="search_engine_url" required placeholder="https://example.com/search?q=">
                             </div>
+
                             <button type="submit" name="add_search_engine">Add Search Engine</button>
                         </form>
                     </div>
                 </div>
                                     
-                <div class="form-section" style="margin-top: 20px;">
+                <div class="form-section">
                     <h3>Manage Search Engines</h3>
+
                     <div class="search-engines-list">
                         <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
                             <div class="search-engine-item">
@@ -448,6 +601,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                         <span class="default-indicator">(Default)</span>
                                     <?php endif; ?>
                                 </div>
+
                                 <div class="engine-actions">
                                     <?php if ($engine['name'] !== $_SESSION['default_search_engine']): ?>
                                         <form method="post" style="display: inline;">
@@ -455,7 +609,21 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                             <button type="submit" name="set_default_search" class="make-default-btn">Make Default</button>
                                         </form>
                                     <?php endif; ?>
-
+                                    
+                                    <?php if ($index > 0): ?>
+                                        <form method="post" style="display: inline;">
+                                            <input type="hidden" name="search_engine_index" value="<?php echo $index; ?>">
+                                            <button type="submit" name="move_search_engine_up" class="move-engine-btn  move-engine-up-btn" title="Move Up">↑</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    
+                                    <?php if ($index < count($_SESSION['search_engines']) - 1): ?>
+                                        <form method="post" style="display: inline;">
+                                            <input type="hidden" name="search_engine_index" value="<?php echo $index; ?>">
+                                            <button type="submit" name="move_search_engine_down" class="move-engine-btn move-engine-down-btn" title="Move Down">↓</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    
                                     <button type="button" class="edit-engine-btn" 
                                             onclick="editSearchEngine(<?php echo $index; ?>, 
                                             '<?php echo addslashes(htmlspecialchars($engine['name'])); ?>', 
