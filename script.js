@@ -75,14 +75,17 @@ updateSearchEngine();
 function toggleSettings() {
     const backdrop = document.getElementById('backdrop');
     const settingsPopup = document.getElementById('settingsPopup');
+    const body = document.body;
     const isVisible = settingsPopup.style.display === "block";
 
     if (isVisible) {
         settingsPopup.style.display = "none";
         backdrop.style.display = "none";
+        body.classList.remove('no-scroll');
     } else {
         settingsPopup.style.display = "block";
         backdrop.style.display = "block";
+        body.classList.add('no-scroll');
     }
 }
 

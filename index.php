@@ -244,45 +244,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-
-    if (isset($_POST['move_search_engine_up'])) {
-        $index = (int)$_POST['search_engine_index'];
-        if ($index > 0 && isset($_SESSION['search_engines'][$index])) {
-            $tmp = $_SESSION['search_engines'][$index - 1];
-            $_SESSION['search_engines'][$index - 1] = $_SESSION['search_engines'][$index];
-            $_SESSION['search_engines'][$index] = $tmp;
-
-            if (!$DEMO_MODE) {
-                $result = file_put_contents(
-                    dataPath('search_engines.json'),
-                    json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
-                );
-                if ($result === false) {
-                    die('Error saving search engines: Check directory permissions');
-                }
-            }
-        }
-    }
-
-    if (isset($_POST['move_search_engine_down'])) {
-        $index = (int)$_POST['search_engine_index'];
-        if ($index < count($_SESSION['search_engines']) - 1 && isset($_SESSION['search_engines'][$index])) {
-            $tmp = $_SESSION['search_engines'][$index + 1];
-            $_SESSION['search_engines'][$index + 1] = $_SESSION['search_engines'][$index];
-            $_SESSION['search_engines'][$index] = $tmp;
-
-            if (!$DEMO_MODE) {
-                $result = file_put_contents(
-                    dataPath('search_engines.json'),
-                    json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
-                );
-                if ($result === false) {
-                    die('Error saving search engines: Check directory permissions');
-                }
-            }
-        }
-    }
     
+    if (isset($_POST['favorite_bookmark'])) {
+        $index = (int)$_POST['bookmark_index'];
+        if (isset($_SESSION['bookmarks'][$index])) {
+            $cats = array_map('trim', explode(',', $_SESSION['bookmarks'][$index]['category']));
+            if (in_array('Favorites', $cats)) {
+                $cats = array_filter($cats, fn($c) => strcasecmp($c, 'Favorites') !== 0 && $c !== '');
+            } else {
+                $cats = array_filter($cats, fn($c) => $c !== '');
+                array_unshift($cats, 'Favorites');
+            }
+            $_SESSION['bookmarks'][$index]['category'] = implode(', ', $cats);
+    
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('bookmarks.json'),
+                    json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+                );
+                if ($result === false) {
+                    die('Error saving bookmarks: Check directory permissions');
+                }
+            }
+        }
+    }
+
     header('Location: ' . $_SERVER['PHP_SELF']);
     exit;
 }
@@ -369,6 +355,19 @@ if (!empty($_SESSION['bookmarks'])) {
 }
 sort($categories);
 
+$favoritesExist = false;
+foreach ($_SESSION['bookmarks'] as $bookmark) {
+    $bookmarkCategories = array_map('trim', explode(',', $bookmark['category']));
+    if (in_array('Favorites', $bookmarkCategories)) {
+        $favoritesExist = true;
+        break;
+    }
+}
+if ($favoritesExist) {
+    $categories = array_diff($categories, ['Favorites']);
+    array_unshift($categories, 'Favorites');
+}
+
 $currentSearchURL = "";
 foreach ($_SESSION['search_engines'] as $engine) {
     if ($engine['name'] === $_SESSION['default_search_engine']) {
@@ -390,6 +389,81 @@ foreach ($_SESSION['search_engines'] as $engine) {
     <script src="initial.js"></script>
     <script>
         const currentSearchURL = "<?php echo $currentSearchURL; ?>";
+
+        document.addEventListener('DOMContentLoaded', function() {
+        const list = document.getElementById('searchEnginesList');
+        const orderInput = document.getElementById('search_engines_order');
+        const placementButtons = document.getElementById('placementButtons');
+        const resetBtn = document.getElementById('resetPlacementBtn');
+            
+        const originalOrder = [
+            <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
+                "<?php echo addslashes($engine['name']); ?>",
+            <?php endforeach; ?>
+        ];
+
+        function getCurrentOrder() {
+            return Array.from(list.querySelectorAll('.search-engine-item')).map(
+                item => item.querySelector('span:nth-child(2)').textContent.trim()
+            );
+        }
+
+        function updateOrderInput() {
+            const order = [];
+            list.querySelectorAll('.search-engine-item').forEach(item => {
+                order.push(item.getAttribute('data-index'));
+            });
+            orderInput.value = order.join(',');
+        }
+
+        function checkOrderChanged() {
+            const current = getCurrentOrder();
+            const changed = current.length !== originalOrder.length ||
+                current.some((name, i) => name !== originalOrder[i]);
+            placementButtons.style.display = changed ? 'block' : 'none';
+        }
+
+        let draggedItem = null;
+        list.addEventListener('dragstart', function(e) {
+            if (e.target.classList.contains('search-engine-item')) {
+                draggedItem = e.target;
+                e.dataTransfer.effectAllowed = 'move';
+            }
+        });
+        list.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            const target = e.target.closest('.search-engine-item');
+            if (target && target !== draggedItem) {
+                const rect = target.getBoundingClientRect();
+                const next = (e.clientY - rect.top) > (rect.height / 2);
+                list.insertBefore(draggedItem, next ? target.nextSibling : target);
+            }
+        });
+        list.addEventListener('drop', function(e) {
+            e.preventDefault();
+            updateOrderInput();
+            checkOrderChanged();
+        });
+        list.addEventListener('dragend', function(e) {
+            updateOrderInput();
+            checkOrderChanged();
+        });
+
+        resetBtn.addEventListener('click', function() {
+            const items = Array.from(list.querySelectorAll('.search-engine-item'));
+            items.sort((a, b) => {
+                const nameA = a.querySelector('span:nth-child(2)').textContent.trim();
+                const nameB = b.querySelector('span:nth-child(2)').textContent.trim();
+                return originalOrder.indexOf(nameA) - originalOrder.indexOf(nameB);
+            });
+            items.forEach(item => list.appendChild(item));
+            updateOrderInput();
+            checkOrderChanged();
+        });
+
+        updateOrderInput();
+        checkOrderChanged();
+    });
     </script>
 </head>
 <body>
@@ -435,18 +509,31 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                         <img src="<?php echo $bookmark['image']; ?>" class="bookmark-image">
                                         <?php echo htmlspecialchars($bookmark['name']); ?>
                                     </a>
-
                                     <div class="bookmark-actions">
-                                        <button type="button" class="edit-bookmark" 
-                                                onclick="editBookmark(<?php echo $index; ?>, 
-                                                '<?php echo addslashes(htmlspecialchars($bookmark['name'])); ?>', 
-                                                '<?php echo addslashes(htmlspecialchars($bookmark['url'])); ?>', 
-                                                '<?php echo addslashes(htmlspecialchars($bookmark['category'])); ?>')" 
-                                                title="Edit bookmark">✏️</button>
-                                                <form method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this bookmark?');">
-                                                    <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
-                                                    <button type="submit" name="delete_bookmark" class="delete-bookmark" title="Delete bookmark">×</button>
-                                                </form>
+                                        <form method="post" style="display:inline;">
+                                            <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
+                                            <button type="submit" name="favorite_bookmark" class="favorite-bookmark"
+                                                title="<?php echo in_array('Favorites', $bookmarkCategories) ? 'Remove from Favorites' : 'Add to Favorites'; ?>"
+                                                style="<?php if (in_array('Favorites', $bookmarkCategories)) echo 'color:var(--yellow);'; ?>">
+                                                <?php echo in_array('Favorites', $bookmarkCategories) ? '★' : '☆'; ?>
+                                            </button>
+                                        </form>
+                                        
+                                        <div>
+                                            <button type="button" class="edit-bookmark" 
+                                                    onclick="editBookmark(<?php echo $index; ?>, 
+                                                    '<?php echo addslashes(htmlspecialchars($bookmark['name'])); ?>', 
+                                                    '<?php echo addslashes(htmlspecialchars($bookmark['url'])); ?>', 
+                                                    '<?php echo addslashes(htmlspecialchars($bookmark['category'])); ?>')" 
+                                                    title="Edit bookmark">
+                                                    ✏️
+                                            </button>
+
+                                            <form method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this bookmark?');">
+                                                <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
+                                                <button type="submit" name="delete_bookmark" class="delete-bookmark" title="Delete bookmark">×</button>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -591,56 +678,44 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                     
                 <div class="form-section">
                     <h3>Manage Search Engines</h3>
-
-                    <div class="search-engines-list">
-                        <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
-                            <div class="search-engine-item">
-                                <div>
+                    <form method="post" id="searchEnginesForm">
+                        <input type="hidden" name="search_engines_order" id="search_engines_order" value="">
+                        <div class="search-engines-list" id="searchEnginesList">
+                            <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
+                                <div class="search-engine-item" draggable="true" data-index="<?php echo $index; ?>">
+                                    <span class="drag-handle">☰</span>
                                     <span><?php echo htmlspecialchars($engine['name']); ?></span>
+
                                     <?php if ($engine['name'] === $_SESSION['default_search_engine']): ?>
                                         <span class="default-indicator">(Default)</span>
                                     <?php endif; ?>
-                                </div>
 
-                                <div class="engine-actions">
-                                    <?php if ($engine['name'] !== $_SESSION['default_search_engine']): ?>
-                                        <form method="post" style="display: inline;">
-                                            <input type="hidden" name="default_search_engine" value="<?php echo htmlspecialchars($engine['name']); ?>">
-                                            <button type="submit" name="set_default_search" class="make-default-btn">Make Default</button>
-                                        </form>
-                                    <?php endif; ?>
-                                    
-                                    <?php if ($index > 0): ?>
-                                        <form method="post" style="display: inline;">
-                                            <input type="hidden" name="search_engine_index" value="<?php echo $index; ?>">
-                                            <button type="submit" name="move_search_engine_up" class="move-engine-btn  move-engine-up-btn" title="Move Up">↑</button>
-                                        </form>
-                                    <?php endif; ?>
-                                    
-                                    <?php if ($index < count($_SESSION['search_engines']) - 1): ?>
-                                        <form method="post" style="display: inline;">
-                                            <input type="hidden" name="search_engine_index" value="<?php echo $index; ?>">
-                                            <button type="submit" name="move_search_engine_down" class="move-engine-btn move-engine-down-btn" title="Move Down">↓</button>
-                                        </form>
-                                    <?php endif; ?>
-                                    
-                                    <button type="button" class="edit-engine-btn" 
+                                    <div class="engine-actions" style="display:inline;">
+                                        <?php if ($engine['name'] !== $_SESSION['default_search_engine']): ?>
+                                            <button type="submit" name="set_default_search" value="<?php echo htmlspecialchars($engine['name']); ?>" class="make-default-btn">Make Default</button>
+                                        <?php endif; ?>
+
+                                        <button type="button" class="edit-engine-btn"
                                             onclick="editSearchEngine(<?php echo $index; ?>, 
                                             '<?php echo addslashes(htmlspecialchars($engine['name'])); ?>', 
                                             '<?php echo addslashes(htmlspecialchars($engine['url'])); ?>')">
-                                        Edit
-                                    </button>
-                                    
-                                    <?php if (count($_SESSION['search_engines']) > 1): ?>
-                                        <form method="post" style="display: inline;">
-                                            <input type="hidden" name="search_engine_index" value="<?php echo $index; ?>">
-                                            <button type="submit" name="delete_search_engine" class="delete-engine-btn">Delete</button>
-                                        </form>
-                                    <?php endif; ?>
+                                            Edit
+                                        </button>
+
+                                        <?php if (count($_SESSION['search_engines']) > 1): ?>
+                                            <button type="submit" name="delete_search_engine" value="<?php echo $index; ?>" class="delete-engine-btn"
+                                                onclick="return confirm('Are you sure you want to delete this search engine?');">Delete</button>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div id="placementButtons">
+                            <button type="submit" name="apply_search_engines_order" class="apply-settings-btn">Apply</button>
+                            <button type="button" id="resetPlacementBtn" class="apply-settings-btn" style="margin-left: 0.5em;">Reset</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

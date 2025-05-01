@@ -1,1 +1,1 @@
-- Add a "favorite" button to bookmarks, which insterts "Favorites, " so it is the first category in the bookmark's 'categories' parameter. The "Favorites" category should always be at the top of the categories view on the start page
+A simple startpage for your browser.
