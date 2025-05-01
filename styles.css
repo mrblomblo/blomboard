@@ -101,7 +101,7 @@ h1 {
 /* Search section */
 .search-container {
     background-color: var(--card);
-    border-radius: 10px;
+    border-radius: 33px;
     padding: 30px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     margin-bottom: 30px;
@@ -113,43 +113,51 @@ h1 {
     margin: 0 auto;
 }
 
-.search-input {
+.search-form input[type="text"] {
     flex: 1;
     padding: 12px 15px;
-    border: 2px solid var(--border);
-    border-radius: 5px 0 0 5px;
+    border: solid var(--border);
+    border-width: 1px 0 1px 1px;
+    border-radius: 13px 0 0 13px;
     font-size: 16px;
     outline: none;
     transition: border-color 0.3s;
 }
 
-.search-input:focus {
+.search-form input[type="text"]:focus {
     border-color: var(--primary);
 }
 
 .search-button-group {
     width: 150px;
-    margin-left: 10px;
     display: inline-flex;
     position: relative;
+    z-index: 100;
 }
 
 .search-button {
     width: inherit;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+    border-radius: 0;
+    font-size: 1.25em;
+    font-weight: bold;
 }
 
 .search-dropdown-toggle {
     border-left: 1px solid var(--dark-text);
-    padding-left: 5px;
-    padding-right: 5px;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+    padding: 0 7px;
+    border-radius: 0 13px 13px 0;
+}
+
+.search-button, .search-dropdown-toggle {
+    transition: border-radius 0.15s;
 }
 
 .search-dropdown {
-    display: none;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    transform: scaleY(0);
+    transform-origin: top;
     position: absolute;
     top: 100%;
     left: 0;
@@ -157,8 +165,34 @@ h1 {
     min-width: 120px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     background-color: var(--surface1);
-    border-radius: 4px;
+    border-radius: 0 0 13px 13px;
     width: 150px;
+    transition: opacity 0.2s, transform 0.2s;
+
+}
+
+.search-dropdown.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scaleY(1);
+}
+
+.search-button-group:has(.search-dropdown.show) .search-button, .search-button-group:has(.search-dropdown.show) .search-dropdown-toggle {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.search-dropdown-toggle::after {
+    content: '▼';
+    display: inline-block;
+    transition: transform 0.3s, color 0.2s;
+    transform-origin: center;
+    transform: rotateX(0deg);
+}
+
+.search-dropdown.show ~ .search-dropdown-toggle::after,
+.search-button-group:has(.search-dropdown.show) .search-dropdown-toggle::after {
+    transform: rotateX(180deg);
 }
 
 .search-dropdown-item {
@@ -174,18 +208,17 @@ h1 {
     background-color: var(--surface2);
 }
 
+.search-dropdown-item:first-child {
+    border-top-width: 0;
+}
+
 .search-dropdown-item:not(:last-child) {
     border-bottom: 0px;
 }
 
-.search-dropdown-item:first-child {
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-}
-
 .search-dropdown-item:last-child {
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
+    border-bottom-left-radius: 13px;
+    border-bottom-right-radius: 13px;
 }
 
 .search-options {
@@ -206,7 +239,7 @@ h1 {
     margin-top: 40px;
     background-color: var(--card);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
+    border-radius: 33px;
     padding: 20px;
 }
 
@@ -220,7 +253,7 @@ h1 {
 
 .category {
     background-color: var(--surface1);
-    border-radius: 10px;
+    border-radius: 23px;
     padding: 20px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
@@ -245,8 +278,10 @@ h1 {
 .bookmark-item {
     background-color: var(--surface2);
     color: var(--text);
-    border-radius: 6px;
-    border-color: var(--primary);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--overlay0);
+    border-radius: 13px;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     padding: 15px;
     text-align: center;
@@ -257,9 +292,7 @@ h1 {
 .bookmark-item:hover {
     transform: translateY(-3px);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
-    border-width: 1px;
-    padding: 14px;
-    border-style: solid;
+    border-color: var(--primary);
 }
 
 .bookmark-item p {
@@ -282,23 +315,22 @@ h1 {
 .bookmark-actions {
     display: flex;
     width: 100%;
-    justify-content: flex-end;
+    margin-top: 5px;
+    justify-content: space-between;
     align-items: center;
     position: absolute;
-    top: 5px;
-    right: 5px;
-    gap: 50%;
+    top: 0;
+    right: 0;
     opacity: 0;
     transition: opacity 0.1s;
 }
 
-.bookmark-item:hover .bookmark-actions {
+.bookmark-actions:hover {
     opacity: 1;
 }
 
 .bookmark-item-rule {
     border-style: solid;
-    border-width: 0.75px;
     border-color: var(--primary);
     background-color: var(--primary);
     margin: 0 0 10px;
@@ -311,7 +343,6 @@ h1 {
 }
 
 .delete-bookmark, .edit-bookmark, .favorite-bookmark {
-    color: var(--red);
     background-color: rgba(0, 0, 0, 0.1);
     border-radius: 8px;
     padding: 3px 5px;
@@ -320,11 +351,19 @@ h1 {
     font-size: 16px;
 }
 
+.delete-bookmark {
+    margin-right: 5px;
+    color: var(--red);
+}
+
 .edit-bookmark {
     color: var(--blue);
 }
 
 .favorite-bookmark {
+    margin-left: 5px;
+    padding-left: 6px;
+    padding-right: 6px;
     color: var(--yellow);
 }
 
@@ -376,15 +415,6 @@ label {
 }
 
 input[type="text"], select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    font-size: 14px;
-}
-
-input[type="text"],
-select {
     width: 100%;
     padding: 10px 0 10px 10px;
     border: 1px solid var(--border);

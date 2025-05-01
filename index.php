@@ -428,7 +428,11 @@ foreach ($_SESSION['search_engines'] as $engine) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Tab</title>
+    <?php if (!$DEMO_MODE): ?>
+        <title>New Tab</title>
+    <?php else: ?>
+        <title>New Tab (Demo)</title>
+    <?php endif; ?>
     <!--link rel="icon" href="favicon.ico" type="image/x-icon"-->
     <link id="dynamic-favicon" rel="icon" href="">
     <link rel="stylesheet" href="styles.css">
@@ -448,6 +452,9 @@ foreach ($_SESSION['search_engines'] as $engine) {
         <div class="header">
             <div class="clock" id="clock"></div>
             <div class="date" id="date"></div>
+            <?php if ($DEMO_MODE): ?>
+                <p><strong>Demo Mode</strong> — <small>Changes will not be saved.</small></p>
+            <?php endif; ?>
         </div>
         
         <div class="search-container">
@@ -456,7 +463,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                 <div class="search-button-group">
                     <button type="submit" class="search-button">Search</button>
-                    <button type="button" class="search-dropdown-toggle" onclick="toggleSearchDropdown()">▼</button>
+                    <button type="button" class="search-dropdown-toggle" onclick="toggleSearchDropdown()"></button>
                     <div id="searchDropdown" class="search-dropdown">
                         <?php foreach ($_SESSION['search_engines'] as $engine): ?>
                             <div class="search-dropdown-item" 

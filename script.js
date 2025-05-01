@@ -32,13 +32,16 @@ document.getElementById('searchForm').addEventListener('submit', function (e) {
 
 function toggleSearchDropdown() {
     const dropdown = document.getElementById('searchDropdown');
-    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
-    document.addEventListener('click', function handler(e) {
+    dropdown.classList.toggle('show');
+    function handler(e) {
         if (!dropdown.contains(e.target) && !e.target.classList.contains('search-dropdown-toggle')) {
-            dropdown.style.display = 'none';
+            dropdown.classList.remove('show');
             document.removeEventListener('click', handler);
         }
-    });
+    }
+    if (dropdown.classList.contains('show')) {
+        document.addEventListener('click', handler);
+    }
 }
 
 function searchWithEngine(engineUrl) {
