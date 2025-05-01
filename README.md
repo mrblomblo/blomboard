@@ -5,3 +5,5 @@ A simple startpage for your browser.
 `$ sudo chmod 664 data/*`
 
 `$ sudo chown http:http data`
+
+`$ sudo chown http:http data/*`
