@@ -8,13 +8,13 @@
     {
         "name": "YouTube", 
         "url": "https://youtube.com",
-        "category": "Entertainment",
+        "category": "Favorites, Entertainment",
         "image": "https://icons.duckduckgo.com/ip3/youtube.com.ico"
     },
     {
     "name": "GitHub",
     "url": "https://github.com",
-    "category": "Development",
+    "category": "Favorites, Development",
     "image": "https://icons.duckduckgo.com/ip3/github.com.ico"
     },
     {
@@ -26,7 +26,7 @@
     {
         "name": "Stack Overflow",
         "url": "https://stackoverflow.com",
-        "category": "Development",
+        "category": "Favorites, Development",
         "image": "https://icons.duckduckgo.com/ip3/stackoverflow.com.ico"
     },
     {
