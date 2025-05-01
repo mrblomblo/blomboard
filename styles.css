@@ -552,7 +552,7 @@ button:hover {
 }
 
 .settings-content {
-    margin-top: 1em;
+    margin-top: 0;
 }
 
 #backdrop.active,
