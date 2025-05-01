@@ -113,3 +113,89 @@ function editSearchEngine(index, name, url) {
 function closeEditSearchEngineModal() {
     document.getElementById('editSearchEngineModal').style.display = 'none';
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const list = document.getElementById('searchEnginesList');
+    const orderInput = document.getElementById('search_engines_order');
+    const placementButtons = document.getElementById('placementButtons');
+    const resetBtn = document.getElementById('resetPlacementBtn');
+
+    function getCurrentOrder() {
+        return Array.from(list.querySelectorAll('.search-engine-item')).map(
+            item => item.querySelector('span:nth-child(2)').textContent.trim()
+        );
+    }
+
+    function updateOrderInput() {
+        const order = [];
+        list.querySelectorAll('.search-engine-item').forEach(item => {
+            order.push(item.getAttribute('data-index'));
+        });
+        orderInput.value = order.join(',');
+    }
+
+    function checkOrderChanged() {
+        const current = getCurrentOrder();
+        const changed = current.length !== originalOrder.length ||
+            current.some((name, i) => name !== originalOrder[i]);
+        placementButtons.style.display = changed ? 'block' : 'none';
+    }
+
+    let draggedItem = null;
+    let dragAllowed = false;
+    
+    list.addEventListener('mousedown', function(e) {
+        if (e.target.classList.contains('drag-handle')) {
+            dragAllowed = true;
+        }
+    });
+    
+    list.addEventListener('mouseup', function(e) {
+        dragAllowed = false;
+    });
+    
+    list.addEventListener('dragstart', function(e) {
+        if (e.target.classList.contains('search-engine-item') && dragAllowed) {
+            draggedItem = e.target;
+            e.dataTransfer.effectAllowed = 'move';
+        } else {
+            e.preventDefault();
+        }
+    });
+
+    list.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        const target = e.target.closest('.search-engine-item');
+        if (target && target !== draggedItem) {
+            const rect = target.getBoundingClientRect();
+            const next = (e.clientY - rect.top) > (rect.height / 2);
+            list.insertBefore(draggedItem, next ? target.nextSibling : target);
+        }
+    });
+
+    list.addEventListener('drop', function(e) {
+        e.preventDefault();
+        updateOrderInput();
+        checkOrderChanged();
+    });
+    
+    list.addEventListener('dragend', function(e) {
+        updateOrderInput();
+        checkOrderChanged();
+    });
+
+    resetBtn.addEventListener('click', function() {
+        const items = Array.from(list.querySelectorAll('.search-engine-item'));
+        items.sort((a, b) => {
+            const nameA = a.querySelector('span:nth-child(2)').textContent.trim();
+            const nameB = b.querySelector('span:nth-child(2)').textContent.trim();
+            return originalOrder.indexOf(nameA) - originalOrder.indexOf(nameB);
+        });
+        items.forEach(item => list.appendChild(item));
+        updateOrderInput();
+        checkOrderChanged();
+    });
+
+    updateOrderInput();
+    checkOrderChanged();
+});

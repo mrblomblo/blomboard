@@ -1,9 +1,10 @@
 <?php
 session_start();
+$DEMO_MODE = false; // Set to true to enable demo mode, DISABLE THIS IF YOU ARE GOING TO USE THIS FOR YOURSELF
+
 
 $_SESSION['bookmarks'] = $_SESSION['bookmarks'] ?? [];
 $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
-$DEMO_MODE = false; // Set to true to enable demo mode, DISABLE THIS IF YOU ARE GOING TO USE THIS FOR YOURSELF
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -390,80 +391,11 @@ foreach ($_SESSION['search_engines'] as $engine) {
     <script>
         const currentSearchURL = "<?php echo $currentSearchURL; ?>";
 
-        document.addEventListener('DOMContentLoaded', function() {
-        const list = document.getElementById('searchEnginesList');
-        const orderInput = document.getElementById('search_engines_order');
-        const placementButtons = document.getElementById('placementButtons');
-        const resetBtn = document.getElementById('resetPlacementBtn');
-            
         const originalOrder = [
             <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
                 "<?php echo addslashes($engine['name']); ?>",
             <?php endforeach; ?>
         ];
-
-        function getCurrentOrder() {
-            return Array.from(list.querySelectorAll('.search-engine-item')).map(
-                item => item.querySelector('span:nth-child(2)').textContent.trim()
-            );
-        }
-
-        function updateOrderInput() {
-            const order = [];
-            list.querySelectorAll('.search-engine-item').forEach(item => {
-                order.push(item.getAttribute('data-index'));
-            });
-            orderInput.value = order.join(',');
-        }
-
-        function checkOrderChanged() {
-            const current = getCurrentOrder();
-            const changed = current.length !== originalOrder.length ||
-                current.some((name, i) => name !== originalOrder[i]);
-            placementButtons.style.display = changed ? 'block' : 'none';
-        }
-
-        let draggedItem = null;
-        list.addEventListener('dragstart', function(e) {
-            if (e.target.classList.contains('search-engine-item')) {
-                draggedItem = e.target;
-                e.dataTransfer.effectAllowed = 'move';
-            }
-        });
-        list.addEventListener('dragover', function(e) {
-            e.preventDefault();
-            const target = e.target.closest('.search-engine-item');
-            if (target && target !== draggedItem) {
-                const rect = target.getBoundingClientRect();
-                const next = (e.clientY - rect.top) > (rect.height / 2);
-                list.insertBefore(draggedItem, next ? target.nextSibling : target);
-            }
-        });
-        list.addEventListener('drop', function(e) {
-            e.preventDefault();
-            updateOrderInput();
-            checkOrderChanged();
-        });
-        list.addEventListener('dragend', function(e) {
-            updateOrderInput();
-            checkOrderChanged();
-        });
-
-        resetBtn.addEventListener('click', function() {
-            const items = Array.from(list.querySelectorAll('.search-engine-item'));
-            items.sort((a, b) => {
-                const nameA = a.querySelector('span:nth-child(2)').textContent.trim();
-                const nameB = b.querySelector('span:nth-child(2)').textContent.trim();
-                return originalOrder.indexOf(nameA) - originalOrder.indexOf(nameB);
-            });
-            items.forEach(item => list.appendChild(item));
-            updateOrderInput();
-            checkOrderChanged();
-        });
-
-        updateOrderInput();
-        checkOrderChanged();
-    });
     </script>
 </head>
 <body>
@@ -621,12 +553,12 @@ foreach ($_SESSION['search_engines'] as $engine) {
         
         <div id="backdrop"></div>
         <div id="settingsPopup">
-            <div class="modal-header">
-                <h3>Settings</h3>
-                <button class="modal-close" onclick="toggleSettings()">×</button>
-            </div>
-
             <div id="settingsContent" class="settings-content modal-container">
+                <div class="modal-header">
+                    <h3>Settings</h3>
+                    <button class="modal-close" onclick="toggleSettings()">×</button>
+                </div>
+                
                 <div class="form-grid">
                     <div class="form-section">
                         <h3>Add Bookmark</h3>
@@ -712,7 +644,16 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         </div>
 
                         <div id="placementButtons">
-                            <button type="submit" name="apply_search_engines_order" class="apply-settings-btn">Apply</button>
+                            <button
+                                type="submit"
+                                name="apply_search_engines_order"
+                                class="apply-settings-btn"
+                                <?php if ($DEMO_MODE): ?>
+                                    disabled
+                                    title="Changing order of search engines is disabled in demo mode"
+                                <?php endif; ?>>
+                                Apply
+                            </button>
                             <button type="button" id="resetPlacementBtn" class="apply-settings-btn" style="margin-left: 0.5em;">Reset</button>
                         </div>
                     </form>
