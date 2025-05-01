@@ -65,7 +65,7 @@
 :root {
     --primary: var(--peach);
     --secondary: var(--maroon);
-    --background: var(--base);
+    --background: var(--mantle);
     --card: var(--surface0);
     --border: var(--overlay0);
 }
@@ -73,14 +73,20 @@
 body {
     font-family: 'Ubuntu', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--background);
-    margin: 0;
-    padding: 20px;
     color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .container {
-    max-width: 1200px;
-    margin: 0 auto;
+    max-width: 100vw;
+    min-width: 60vw;
+    padding: 40px;
+    border-radius: 43px;
+    background-color: var(--base);
+    display: block;
 }
 
 .header {
@@ -116,33 +122,38 @@ h1 {
 .search-form input[type="text"] {
     flex: 1;
     padding: 12px 15px;
-    border: solid var(--border);
     border-width: 1px 0 1px 1px;
     border-radius: 13px 0 0 13px;
     font-size: 16px;
-    outline: none;
-    transition: border-color 0.3s;
-}
-
-.search-form input[type="text"]:focus {
-    border-color: var(--primary);
 }
 
 .search-button-group {
     width: 150px;
     display: inline-flex;
     position: relative;
+    background-color: var(--border);
+    border: solid var(--border);
+    border-width: 1px 1px 1px 0;
+    border-radius: 0 14px 14px 0;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.search-form input[type="text"]:focus ~ .search-button-group,
+.search-form input[type="text"]:focus + .search-button-group {
+    background-color: var(--primary);
+    border-color: var(--primary);
 }
 
 .search-button {
     width: inherit;
     border-radius: 0;
+    border-left: 1px solid var(--border);
     font-size: 1.25em;
     font-weight: bold;
 }
 
 .search-dropdown-toggle {
-    border-left: 1px solid var(--dark-text);
+    border-left: 1px solid var(--border);
     padding: 0 7px;
     border-radius: 0 13px 13px 0;
 }
@@ -164,7 +175,7 @@ h1 {
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     background-color: var(--surface1);
     border-radius: 0 0 13px 13px;
-    width: 150px;
+    width: 151px;
     z-index: 1000;
     transition: opacity 0.2s, transform 0.2s;
 }
@@ -175,7 +186,9 @@ h1 {
     transform: scaleY(1);
 }
 
-.search-button-group:has(.search-dropdown.show) .search-button, .search-button-group:has(.search-dropdown.show) .search-dropdown-toggle {
+.search-button-group:has(.search-dropdown.show) .search-button, 
+.search-button-group:has(.search-dropdown.show) .search-dropdown-toggle, 
+.search-button-group:has(.search-dropdown.show) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
 }
@@ -198,16 +211,12 @@ h1 {
     cursor: pointer;
     border-width: 1px;
     border-style: solid;
-    border-color: var(--primary);
+    border-color: var(--border);
     transition: background-color 0.3s;
 }
 
 .search-dropdown-item:hover {
     background-color: var(--surface2);
-}
-
-.search-dropdown-item:first-child {
-    border-top-width: 0;
 }
 
 .search-dropdown-item:not(:last-child) {
@@ -224,9 +233,8 @@ h1 {
 .search-button.disabled,
 .search-dropdown-toggle.disabled {
     cursor: not-allowed !important;
-    opacity: 0.5;
-    pointer-events: none;
-    transition: opacity 0.2s;
+    background-color: color-mix(in srgb, var(--primary) 60%, var(--card) 40%);
+    transition: background-color 2s;
 }
 
 .search-options {
@@ -324,6 +332,7 @@ h1 {
 .bookmark-link:hover p {
     color: var(--primary);
 }
+
 .bookmark-actions {
     display: flex;
     width: 100%;
@@ -404,7 +413,7 @@ h1 {
 }
 
 .form-section {
-    background-color: var(--background);
+    background-color: var(--surface1);
     border-radius: 8px;
     margin-top: 20px;
     padding: 20px;
@@ -420,6 +429,17 @@ h3 {
     margin-right: 10px;
 }
 
+.image-upload {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+    background-color: var(--surface2);
+    width: 96%;
+    padding: 10px;
+    border-radius: 13px;
+}
+
 label {
     display: block;
     margin-bottom: 5px;
@@ -432,15 +452,21 @@ input[type="text"], select {
     border: 1px solid var(--border);
     background-color: var(--surface2);
     color: var(--text);
-    border-radius: 4px;
+    border-radius: 13px;
     font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+input[type="text"]:focus {
+    border-color: var(--primary);
 }
 
 button {
     background-color: var(--primary);
     color: var(--dark-text);
     border: none;
-    border-radius: 4px;
+    border-radius: 13px;
     padding: 10px 15px;
     cursor: pointer;
     font-size: 14px;
@@ -467,7 +493,7 @@ button:hover {
 
 .edit-modal-content {
     background-color: var(--surface1);
-    border-radius: 10px;
+    border-radius: 23px;
     padding: 20px;
     width: 100%;
     max-width: 500px;
@@ -507,7 +533,7 @@ button:hover {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background-color: var(--crust);
+    background-color: var(--base);
     color: var(--text);
     width: 50px;
     height: 50px;
@@ -522,7 +548,7 @@ button:hover {
 }
 
 .settings-toggle:hover {
-    background-color: var(--mantle);
+    background-color: var(--card);
     color: var(--primary);
 }
 
@@ -544,7 +570,7 @@ button:hover {
     background: none;
     color: var(--text);
     padding: 0;
-    border-radius: 12px;
+    border-radius: 33px;
     z-index: 1001;
     min-width: 75vw;
     box-shadow: 0 8px 32px rgba(0,0,0,0.25);
@@ -567,6 +593,10 @@ button:hover {
     margin-top: 0;
 }
 
+.settings-content .form-section {
+    border-radius: 23px;
+}
+
 #backdrop.active,
 #settingsPopup.active {
     display: block;
@@ -581,17 +611,25 @@ button:hover {
     display: flex;
     align-items: center;
     padding: 10px;
+    border: none;
+}
+
+.search-engine-item:not(:last-child) {
     border-bottom: 1px solid var(--border);
 }
 
-.search-engine-item:last-child {
-    border-bottom: none;
+.search-engine-item:not(:first-child) {
+    border-top: 1px solid var(--border);
 }
 
-.default-indicator {
-    margin-left: 0.5em;
-    color: var(--primary);
-    font-weight: bold;
+.search-engine-item:hover {
+    background-color: var(--surface2);
+    border: 1px solid var(--primary);
+    border-radius: 13px;
+}
+
+.search-engine-item:first-child:hover, .search-engine-item:last-child:hover {
+    padding: 9.5px;
 }
 
 .drag-handle {
@@ -602,15 +640,37 @@ button:hover {
     cursor: move;
 }
 
+.drag-handle:hover {
+    background-color: var(--overlay1);
+}
+
 .engine-actions {
     margin-left: auto;
     display: flex;
     gap: 10px;
+    min-width: 120px;
 }
 
 .make-default-btn {
-    background-color: var(--background);
-    color: var(--text);
+    background-color: var(--primary);
+    color: var(--dark-text);
+}
+
+.make-default-btn,
+.default-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    box-sizing: border-box;
+}
+
+.default-indicator {
+    background: transparent;
+    color: var(--primary);
+    font-weight: bold;
+    border: none;
+    cursor: default;
 }
 
 .delete-engine-btn {

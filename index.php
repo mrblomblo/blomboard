@@ -125,41 +125,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     
-    if (isset($_POST['edit_bookmark'])) {
-        $index = $_POST['bookmark_index'];
-        if (isset($_SESSION['bookmarks'][$index])) {
+if (isset($_POST['edit_bookmark'])) {
+    $index = $_POST['bookmark_index'];
+    if (isset($_SESSION['bookmarks'][$index])) {
+        if (!empty($_POST['reset_bookmark_image'])) {
+            $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
+            $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
+        } else {
             if ($DEMO_MODE) {
                 $imagePath = null;
             } else {
                 $imagePath = handleImageUpload('bookmark_image');
             }
-
             if (!$imagePath) {
-                $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
-                $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
-            }
-
-            $_SESSION['bookmarks'][$index] = [
-                "name" => $_POST['bookmark_name'],
-                "url" => $_POST['bookmark_url'],
-                "category" => $_POST['bookmark_category'],
-                "image" => $imagePath
-            ];
-
-            if (!$DEMO_MODE) {
-                $result = file_put_contents(
-                    dataPath('bookmarks.json'),
-                    json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+                $imagePath = $_SESSION['bookmarks'][$index]['image'] ?? (
+                    'https://icons.duckduckgo.com/ip3/' . urlencode(parse_url($_POST['bookmark_url'], PHP_URL_HOST)) . '.ico'
                 );
-
-                if ($result === false) {
-                    die('Error saving bookmarks: Check directory permissions');
-                }
-
-                cleanupUploads(); 
             }
         }
+
+        $_SESSION['bookmarks'][$index] = [
+            "name" => $_POST['bookmark_name'],
+            "url" => $_POST['bookmark_url'],
+            "category" => $_POST['bookmark_category'],
+            "image" => $imagePath
+        ];
+
+        if (!$DEMO_MODE) {
+            $result = file_put_contents(
+                dataPath('bookmarks.json'),
+                json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+            );
+
+            if ($result === false) {
+                die('Error saving bookmarks: Check directory permissions');
+            }
+
+            cleanupUploads(); 
+        }
     }
+}
 
     if (isset($_POST['favorite_bookmark'])) {
         $index = (int)$_POST['bookmark_index'];
@@ -576,18 +581,25 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         <input type="text" id="edit_bookmark_url" name="bookmark_url" required>
                     </div>
 
-                    <div class="form-group">
-                        <label for="bookmark_image">Image (optional):</label>
-                        <input 
-                            type="file" 
-                            id="bookmark_image" 
-                            name="bookmark_image" 
-                            accept="image/*,.svg"
-                            <?php if ($DEMO_MODE): ?>
-                                disabled
-                                title="File uploads are disabled in demo mode"
-                            <?php endif; ?>
-                        >
+                    <label for="bookmark_image">Image: </label>
+                    <div class="form-group image-upload">
+                        <span>
+                            <input 
+                                type="file" 
+                                id="bookmark_image" 
+                                name="bookmark_image" 
+                                accept="image/*,.svg"
+                                <?php if ($DEMO_MODE): ?>
+                                    disabled
+                                    title="File uploads are disabled in demo mode"
+                                <?php endif; ?>
+                            >
+                        </span>
+
+                        <label style="margin-bottom: 0;">
+                            <input type="checkbox" name="reset_bookmark_image" id="reset_bookmark_image">
+                            Auto-detect Image
+                        </label>
                     </div>
 
                     <div class="form-group">
@@ -697,11 +709,11 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                     <span class="drag-handle">☰</span>
                                     <span><?php echo htmlspecialchars($engine['name']); ?></span>
 
-                                    <?php if ($engine['name'] === $_SESSION['default_search_engine']): ?>
-                                        <span class="default-indicator">(Default)</span>
-                                    <?php endif; ?>
-
                                     <div class="engine-actions" style="display:inline;">
+                                        <?php if ($engine['name'] === $_SESSION['default_search_engine']): ?>
+                                            <span class="default-indicator">Default</span>
+                                        <?php endif; ?>
+
                                         <?php if ($engine['name'] !== $_SESSION['default_search_engine']): ?>
                                             <button type="submit" name="set_default_search" value="<?php echo htmlspecialchars($engine['name']); ?>" class="make-default-btn">Make Default</button>
                                         <?php endif; ?>
@@ -740,6 +752,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                 <div class="form-section">
                     <h3>General Settings</h3>
+
                     <form method="post" id="favoritesOnlyForm">
                     <input type="hidden" name="favoritesOnlyForm" value="1">
                         <label>
