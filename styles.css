@@ -132,7 +132,6 @@ h1 {
     width: 150px;
     display: inline-flex;
     position: relative;
-    z-index: 100;
 }
 
 .search-button {
@@ -161,14 +160,13 @@ h1 {
     position: absolute;
     top: 100%;
     left: 0;
-    z-index: 10;
     min-width: 120px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     background-color: var(--surface1);
     border-radius: 0 0 13px 13px;
     width: 150px;
+    z-index: 1000;
     transition: opacity 0.2s, transform 0.2s;
-
 }
 
 .search-dropdown.show {
@@ -242,6 +240,11 @@ h1 {
     border: 1px solid var(--border);
     border-radius: 4px;
     margin-right: 10px;
+}
+
+.search-container hr {
+    border: 1px solid var(--border);
+    margin: 20px 15px;
 }
 
 /* Bookmarks section */
