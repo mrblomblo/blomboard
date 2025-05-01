@@ -160,6 +160,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+
+    if (isset($_POST['favorite_bookmark'])) {
+        $index = (int)$_POST['bookmark_index'];
+        if (isset($_SESSION['bookmarks'][$index])) {
+            $cats = array_map('trim', explode(',', $_SESSION['bookmarks'][$index]['category']));
+            if (in_array('Favorites', $cats)) {
+                $cats = array_filter($cats, fn($c) => strcasecmp($c, 'Favorites') !== 0 && $c !== '');
+            } else {
+                $cats = array_filter($cats, fn($c) => $c !== '');
+                array_unshift($cats, 'Favorites');
+            }
+            $_SESSION['bookmarks'][$index]['category'] = implode(', ', $cats);
+    
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('bookmarks.json'),
+                    json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
+                );
+                if ($result === false) {
+                    die('Error saving bookmarks: Check directory permissions');
+                }
+            }
+        }
+    }
     
     if (isset($_POST['add_search_engine'])) {
         $newSearchEngine = [
@@ -258,26 +282,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-    
-    if (isset($_POST['favorite_bookmark'])) {
-        $index = (int)$_POST['bookmark_index'];
-        if (isset($_SESSION['bookmarks'][$index])) {
-            $cats = array_map('trim', explode(',', $_SESSION['bookmarks'][$index]['category']));
-            if (in_array('Favorites', $cats)) {
-                $cats = array_filter($cats, fn($c) => strcasecmp($c, 'Favorites') !== 0 && $c !== '');
-            } else {
-                $cats = array_filter($cats, fn($c) => $c !== '');
-                array_unshift($cats, 'Favorites');
+
+    if (isset($_POST['apply_search_engines_order']) && isset($_POST['search_engines_order'])) {
+        $order = json_decode($_POST['search_engines_order'], true);
+        if (is_array($order)) {
+            $newOrder = [];
+            foreach ($order as $idx) {
+                if (isset($_SESSION['search_engines'][$idx])) {
+                    $newOrder[] = $_SESSION['search_engines'][$idx];
+                }
             }
-            $_SESSION['bookmarks'][$index]['category'] = implode(', ', $cats);
-    
-            if (!$DEMO_MODE) {
-                $result = file_put_contents(
-                    dataPath('bookmarks.json'),
-                    json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
-                );
-                if ($result === false) {
-                    die('Error saving bookmarks: Check directory permissions');
+            if (count($newOrder) === count($_SESSION['search_engines'])) {
+                $_SESSION['search_engines'] = $newOrder;
+                if (!$DEMO_MODE) {
+                    $result = file_put_contents(
+                        dataPath('search_engines.json'),
+                        json_encode($_SESSION['search_engines'], JSON_PRETTY_PRINT)
+                    );
+                    if ($result === false) {
+                        die('Error saving search engines: Check directory permissions');
+                    }
                 }
             }
         }

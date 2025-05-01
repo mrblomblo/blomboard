@@ -154,9 +154,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateOrderInput() {
         const order = [];
         list.querySelectorAll('.search-engine-item').forEach(item => {
-            order.push(item.getAttribute('data-index'));
+            order.push(Number(item.getAttribute('data-index')));
         });
-        orderInput.value = order.join(',');
+        orderInput.value = JSON.stringify(order);
     }
 
     function checkOrderChanged() {
