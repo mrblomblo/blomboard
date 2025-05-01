@@ -221,6 +221,16 @@ h1 {
     border-bottom-right-radius: 13px;
 }
 
+.search-button:disabled,
+.search-dropdown-toggle:disabled,
+.search-button.disabled,
+.search-dropdown-toggle.disabled {
+    cursor: not-allowed !important;
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
 .search-options {
     display: flex;
     justify-content: center;
@@ -295,16 +305,6 @@ h1 {
     border-color: var(--primary);
 }
 
-.bookmark-item p {
-    color: var(--text);
-    margin: 0;
-    transition: color 0.2s;
-}
-
-.bookmark-item:hover p {
-    color: var(--primary);
-}
-
 .bookmark-link {
     text-decoration: none;
     color: var(--text);
@@ -312,6 +312,15 @@ h1 {
     font-weight: 500;
 }
 
+.bookmark-link p {
+    color: var(--text);
+    margin: 0;
+    transition: color 0.2s;
+}
+
+.bookmark-link:hover p {
+    color: var(--primary);
+}
 .bookmark-actions {
     display: flex;
     width: 100%;

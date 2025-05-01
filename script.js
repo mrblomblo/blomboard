@@ -117,11 +117,33 @@ function closeEditSearchEngineModal() {
     document.getElementById('editSearchEngineModal').style.display = 'none';
 }
 
+function updateSearchButtons() {
+    const input = document.querySelector('input[name="q"]');
+    const searchBtn = document.querySelector('.search-button');
+    const dropdownBtn = document.querySelector('.search-dropdown-toggle');
+    const isEmpty = !input.value.trim();
+
+    searchBtn.disabled = isEmpty;
+    dropdownBtn.disabled = isEmpty;
+
+    if (isEmpty) {
+        searchBtn.classList.add('disabled');
+        dropdownBtn.classList.add('disabled');
+    } else {
+        searchBtn.classList.remove('disabled');
+        dropdownBtn.classList.remove('disabled');
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     const list = document.getElementById('searchEnginesList');
     const orderInput = document.getElementById('search_engines_order');
     const placementButtons = document.getElementById('placementButtons');
     const resetBtn = document.getElementById('resetPlacementBtn');
+    const input = document.querySelector('input[name="q"]');
+    
+    input.addEventListener('input', updateSearchButtons);
+    updateSearchButtons();
 
     function getCurrentOrder() {
         return Array.from(list.querySelectorAll('.search-engine-item')).map(
