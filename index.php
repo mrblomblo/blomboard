@@ -2,15 +2,28 @@
 session_start();
 $DEMO_MODE = false; // Set to true to enable demo mode, DISABLE THIS IF YOU ARE GOING TO USE THIS FOR YOURSELF
 
-
 $_SESSION['bookmarks'] = $_SESSION['bookmarks'] ?? [];
 $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
+$_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? [];
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 function dataPath($filename) {
     return __DIR__ . '/data/' . $filename;
+}
+
+if ($DEMO_MODE) {
+    $generalSettingsFile = dataPath('demo_general_settings.json');
+} else {
+    $generalSettingsFile = dataPath('general_settings.json');
+}
+
+if (!$DEMO_MODE && file_exists($generalSettingsFile)) {
+    $settings = json_decode(file_get_contents($generalSettingsFile), true);
+    $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
+} else if (!isset($_SESSION['favorites_only'])) {
+    $_SESSION['favorites_only'] = false;
 }
 
 if (empty($_SESSION['bookmarks'])) {
@@ -270,6 +283,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if (isset($_POST['favorites_only'])) {
+        $_SESSION['favorites_only'] = true;
+    } elseif (isset($_POST['favoritesOnlyForm'])) {
+        $_SESSION['favorites_only'] = false;
+    }
+    if (isset($_POST['favorites_only']) || isset($_POST['favoritesOnlyForm'])) {
+        if (!$DEMO_MODE) {
+            $result = file_put_contents(
+                datapath('general_settings.json'),
+                json_encode(['favorites_only' => !empty($_SESSION['favorites_only'])])
+            );
+
+            if ($result === false) {
+                die('Error saving search engines: Check directory permissions');
+            }
+        }
+    }
+
     header('Location: ' . $_SERVER['PHP_SELF']);
     exit;
 }
@@ -351,6 +382,10 @@ function cleanupUploads() {
         }
     }
 }
+
+usort($_SESSION['bookmarks'], function($a, $b) {
+    return strcasecmp($a['name'], $b['name']);
+});
 
 $categories = [];
 if (!empty($_SESSION['bookmarks'])) {
@@ -438,13 +473,15 @@ foreach ($_SESSION['search_engines'] as $engine) {
         <div class="bookmarks-container">
             <h2 class="bookmarks-title">Bookmarks</h2>
             <?php foreach ($categories as $category): ?>
+                <?php if (!empty($_SESSION['favorites_only']) && $category !== 'Favorites') continue; ?>
                 <div class="category">
                     <h2 class="category-title"><?php echo htmlspecialchars($category); ?></h2>
                     <div class="bookmarks-grid">
                         <?php foreach ($_SESSION['bookmarks'] as $index => $bookmark): ?>
                             <?php 
                             $bookmarkCategories = array_map('trim', explode(',', $bookmark['category']));
-                            if (in_array($category, $bookmarkCategories)): 
+                            if (in_array($category, $bookmarkCategories)):
+                                if (!empty($_SESSION['favorites_only']) && !in_array('Favorites', $bookmarkCategories)) continue;
                             ?>
                                 <div class="bookmark-item">
                                     <a href="<?php echo htmlspecialchars($bookmark['url']); ?>" class="bookmark-link">
@@ -617,7 +654,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         </form>
                     </div>
                 </div>
-                                    
+
                 <div class="form-section">
                     <h3>Manage Search Engines</h3>
                     <form method="post" id="searchEnginesForm">
@@ -666,6 +703,20 @@ foreach ($_SESSION['search_engines'] as $engine) {
                             </button>
                             <button type="button" id="resetPlacementBtn" class="apply-settings-btn" style="margin-left: 0.5em;">Reset</button>
                         </div>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>General Settings</h3>
+                    <form method="post" id="favoritesOnlyForm">
+                    <input type="hidden" name="favoritesOnlyForm" value="1">
+                        <label>
+                            <input type="checkbox" name="favorites_only" id="favorites_only"
+                                <?php if (!empty($_SESSION['favorites_only'])) echo 'checked'; ?>
+                                onchange="document.getElementById('favoritesOnlyForm').submit();"
+                            >
+                            Show only Favorite bookmarks
+                        </label>
                     </form>
                 </div>
             </div>
