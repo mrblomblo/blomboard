@@ -275,6 +275,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 function handleImageUpload($fieldName) {
+    global $DEMO_MODE;
     if (isset($_FILES[$fieldName]) && !$DEMO_MODE) {
         $file = $_FILES[$fieldName];
         
@@ -294,14 +295,13 @@ function handleImageUpload($fieldName) {
             if (stripos($svgContent, '<script') !== false) {
                 return null;
             }
-            
             $sanitized = preg_replace('/on\w+="[^"]*"/', '', $svgContent);
             file_put_contents($targetFile, $sanitized);
             return 'uploads/' . $filename;
-        }
-        else {
-            list($width, $height) = getimagesize($file['tmp_name']);
+        } else {
+            list($width, $height, $type) = getimagesize($file['tmp_name']);
             $size = min($width, $height);
+
             $image = imagecreatefromstring(file_get_contents($file['tmp_name']));
             $cropped = imagecrop($image, [
                 'x' => ($width - $size)/2, 
@@ -309,7 +309,17 @@ function handleImageUpload($fieldName) {
                 'width' => $size, 
                 'height' => $size
             ]);
-            imagejpeg($cropped, $targetFile, 90);
+
+            if (in_array($mimeType, ['image/png', 'image/gif', 'image/x-icon', 'image/vnd.microsoft.icon'])) {
+                imagesavealpha($cropped, true);
+                $transparent = imagecolorallocatealpha($cropped, 0, 0, 0, 127);
+                imagefill($cropped, 0, 0, $transparent);
+
+                imagepng($cropped, $targetFile);
+            } else {
+                imagejpeg($cropped, $targetFile, 90);
+            }
+
             imagedestroy($image);
             imagedestroy($cropped);
             return 'uploads/' . $filename;
