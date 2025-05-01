@@ -71,7 +71,7 @@
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Ubuntu', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--background);
     margin: 0;
     padding: 20px;
@@ -205,6 +205,7 @@ h1 {
 .bookmarks-container {
     margin-top: 40px;
     background-color: var(--card);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     border-radius: 10px;
     padding: 20px;
 }
@@ -243,6 +244,7 @@ h1 {
 
 .bookmark-item {
     background-color: var(--surface2);
+    color: var(--text);
     border-radius: 6px;
     border-color: var(--primary);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -256,7 +258,18 @@ h1 {
     transform: translateY(-3px);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
     border-width: 1px;
+    padding: 14px;
     border-style: solid;
+}
+
+.bookmark-item p {
+    color: var(--text);
+    margin: 0;
+    transition: color 0.2s;
+}
+
+.bookmark-item:hover p {
+    color: var(--primary);
 }
 
 .bookmark-link {
@@ -276,11 +289,25 @@ h1 {
     right: 5px;
     gap: 50%;
     opacity: 0;
-    transition: opacity 0.2s;
+    transition: opacity 0.1s;
 }
 
 .bookmark-item:hover .bookmark-actions {
     opacity: 1;
+}
+
+.bookmark-item-rule {
+    border-style: solid;
+    border-width: 0.75px;
+    border-color: var(--primary);
+    background-color: var(--primary);
+    margin: 0 0 10px;
+    transition: margin 0.2s;
+}
+
+.bookmark-item:hover .bookmark-item-rule {
+    margin-left: -15px;
+    margin-right: -15px;
 }
 
 .delete-bookmark, .edit-bookmark, .favorite-bookmark {

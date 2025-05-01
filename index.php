@@ -486,7 +486,8 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                 <div class="bookmark-item">
                                     <a href="<?php echo htmlspecialchars($bookmark['url']); ?>" class="bookmark-link">
                                         <img src="<?php echo $bookmark['image']; ?>" class="bookmark-image">
-                                        <?php echo htmlspecialchars($bookmark['name']); ?>
+                                        <hr class="bookmark-item-rule">
+                                        <p><?php echo htmlspecialchars($bookmark['name']); ?></p>
                                     </a>
                                     <div class="bookmark-actions">
                                         <form method="post" style="display:inline;">
