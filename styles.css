@@ -597,6 +597,14 @@ button:hover {
     border-radius: 23px;
 }
 
+.settings-content .top-elements {
+    margin-top: 20px;
+}
+
+.settings-content .top-elements .form-section {
+    margin-top: 0;
+}
+
 #backdrop.active,
 #settingsPopup.active {
     display: block;
@@ -661,16 +669,23 @@ button:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 120px;
+    min-width: 130px;
     box-sizing: border-box;
 }
 
 .default-indicator {
-    background: transparent;
-    color: var(--primary);
-    font-weight: bold;
+    background: color-mix(in srgb, var(--primary) 50%, var(--surface1) 50%);
+    padding: 10px 15px;
+    color: var(--dark-text);
     border: none;
+    border-radius: 13px;
     cursor: default;
+    font-size: 14px;
+}
+
+.engine-edit-delete {
+    margin-top: 4px;
+    min-width: 130px;
 }
 
 .delete-engine-btn {
@@ -709,9 +724,21 @@ button:hover {
 }
 
 @media (max-width: 600px) {
-    .bookmarks-grid {
-        grid-template-columns: 1fr;
-        grid-gap: 10px;
+    body {
+        align-items: start;
+    }
+
+    .container {
+        min-width: unset;
+        padding: 5px;
+        margin-top: 20px;
+        border-radius: 33px;
+    }
+
+    .bookmarks-container, .search-container {
+        padding: 10px;
+        margin: 15px 5px;
+        border-radius: 23px;
     }
 
     .bookmark-item {

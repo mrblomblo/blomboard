@@ -650,7 +650,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <button class="modal-close" onclick="toggleSettings()">×</button>
                 </div>
                 
-                <div class="form-grid">
+                <div class="form-grid top-elements">
                     <div class="form-section">
                         <h3>Add Bookmark</h3>
 
@@ -718,17 +718,19 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                             <button type="submit" name="set_default_search" value="<?php echo htmlspecialchars($engine['name']); ?>" class="make-default-btn">Make Default</button>
                                         <?php endif; ?>
 
-                                        <button type="button" class="edit-engine-btn"
-                                            onclick="editSearchEngine(<?php echo $index; ?>, 
-                                            '<?php echo addslashes(htmlspecialchars($engine['name'])); ?>', 
-                                            '<?php echo addslashes(htmlspecialchars($engine['url'])); ?>')">
-                                            Edit
-                                        </button>
+                                        <div class="engine-edit-delete">
+                                            <button type="button" class="edit-engine-btn"
+                                                onclick="editSearchEngine(<?php echo $index; ?>, 
+                                                '<?php echo addslashes(htmlspecialchars($engine['name'])); ?>', 
+                                                '<?php echo addslashes(htmlspecialchars($engine['url'])); ?>')">
+                                                Edit
+                                            </button>
 
-                                        <?php if (count($_SESSION['search_engines']) > 1): ?>
-                                            <button type="submit" name="delete_search_engine" value="<?php echo $index; ?>" class="delete-engine-btn"
-                                                onclick="return confirm('Are you sure you want to delete this search engine?');">Delete</button>
-                                        <?php endif; ?>
+                                            <?php if (count($_SESSION['search_engines']) > 1): ?>
+                                                <button type="submit" name="delete_search_engine" value="<?php echo $index; ?>" class="delete-engine-btn"
+                                                    onclick="return confirm('Are you sure you want to delete this search engine?');">Delete</button>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
