@@ -506,6 +506,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
             </form>
         </div>
         
+        <?php if (!empty($_SESSION['bookmarks'])): ?>
         <div class="bookmarks-container">
             <h2 class="bookmarks-title">Bookmarks</h2>
             <?php foreach ($categories as $category): ?>
@@ -558,6 +559,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
         
         <div id="settingsToggle" class="settings-toggle" onclick="toggleSettings()">⚙️</div>
         
