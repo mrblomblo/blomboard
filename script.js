@@ -75,6 +75,26 @@ function updateSearchEngine() {
 }
 updateSearchEngine();
 
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const editBookmarkModal = document.getElementById('editBookmarkModal');
+        if (editBookmarkModal && editBookmarkModal.style.display === 'flex') {
+            closeEditBookmarkModal();
+        }
+        const editSearchEngineModal = document.getElementById('editSearchEngineModal');
+        if (editSearchEngineModal && editSearchEngineModal.style.display === 'flex') {
+            closeEditSearchEngineModal();
+        }
+        const settingsPopup = document.getElementById('settingsPopup');
+        const backdrop = document.getElementById('backdrop');
+        if (settingsPopup && settingsPopup.style.display === 'block') {
+            settingsPopup.style.display = "none";
+            if (backdrop) backdrop.style.display = "none";
+            document.body.classList.remove('no-scroll');
+        }
+    }
+});
+
 function toggleSettings() {
     const backdrop = document.getElementById('backdrop');
     const settingsPopup = document.getElementById('settingsPopup');
