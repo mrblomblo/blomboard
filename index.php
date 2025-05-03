@@ -133,16 +133,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (isset($_SESSION['bookmarks'][$index])) {
             if (!empty($_POST['reset_bookmark_image'])) {
                 $imagePath = downloadAndSaveFavicon($_POST['bookmark_url']);
+                
                 if (!$imagePath) {
                     $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
                     $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
                 }
             } else {
-                if ($DEMO_MODE) {
-                    $imagePath = null;
-                } else {
-                    $imagePath = handleImageUpload('bookmark_image');
-                }
+                $imagePath = handleImageUpload('bookmark_image');
                 if (!$imagePath) {
                     $imagePath = $_SESSION['bookmarks'][$index]['image'] ?? (
                         downloadAndSaveFavicon($_POST['bookmark_url']) ?: 
@@ -342,6 +339,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 function downloadAndSaveFavicon($url) {
+    global $DEMO_MODE;
+    if ($DEMO_MODE) {
+        return null;
+    }
+    
     $domain = parse_url($url, PHP_URL_HOST);
     $faviconUrl = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
 
@@ -385,7 +387,11 @@ function downloadAndSaveFavicon($url) {
 
 function handleImageUpload($fieldName) {
     global $DEMO_MODE;
-    if (isset($_FILES[$fieldName]) && !$DEMO_MODE) {
+    if ($DEMO_MODE) {
+        return null;
+    }
+    
+    if (isset($_FILES[$fieldName])) {
         $file = $_FILES[$fieldName];
         
         if ($file['error'] !== UPLOAD_ERR_OK) return null;
