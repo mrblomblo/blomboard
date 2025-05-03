@@ -1,71 +1,99 @@
+/**
+ * Clock & Date functionality
+ */
 function updateClock() {
-    const now = new Date();
-
-    document.getElementById('clock').textContent = now.toLocaleTimeString([], { 
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { 
         hour: '2-digit', 
         minute: '2-digit', 
         second: '2-digit', 
         hour12: false, 
-        timeZone: 'Europe/Berlin' // Adjust the timezone as needed!
+        timeZone: 'Europe/Berlin'
     });
 }
-updateClock();
-setInterval(updateClock, 1000);
 
 function updateDate() {
-    const now = new Date();
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('date').textContent = now.toLocaleDateString(undefined, options);
+    document.getElementById('date').textContent = new Date().toLocaleDateString(undefined, options);
 }
-updateDate();
-setInterval(updateDate, 3600000);
 
-document.getElementById('searchForm').addEventListener('submit', function (e) {
+// Initialize and set intervals
+updateClock();
+updateDate();
+setInterval(updateClock, 1000);
+setInterval(updateDate, 3600000); // Update date every hour
+
+/**
+ * Search functionality
+ */
+document.getElementById('searchForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const searchInput = document.querySelector('.search-input').value;
+    const searchInput = document.querySelector('.search-input').value.trim();
     const searchEngineUrl = document.getElementById('searchEngineSelect').value;
 
-    if (searchInput.trim() !== '') {
+    if (searchInput !== '') {
         window.location.href = searchEngineUrl + encodeURIComponent(searchInput);
+    }
+});
+
+document.querySelector('.search-button').addEventListener('mousedown', function(e) {
+    if (e.button === 1) {
+        const query = document.querySelector('input[name="q"]').value.trim();
+        if (query) {
+            e.preventDefault();
+            window.open(currentSearchURL + encodeURIComponent(query), '_blank');
+        }
+    }
+});
+
+document.getElementById('searchDropdown').addEventListener('mousedown', function(e) {
+    if (e.target.classList.contains('search-dropdown-item') && e.button === 1) {
+        e.preventDefault();
+        const engineUrl = e.target.getAttribute('onclick').match(/'(.*?)'/)[1];
+        const query = document.querySelector('input[name="q"]').value.trim();
+        if (query) {
+            window.open(engineUrl + encodeURIComponent(query), '_blank');
+        }
     }
 });
 
 function toggleSearchDropdown() {
     const dropdown = document.getElementById('searchDropdown');
     dropdown.classList.toggle('show');
-    function handler(e) {
+    
+    function handleOutsideClick(e) {
         if (!dropdown.contains(e.target) && !e.target.classList.contains('search-dropdown-toggle')) {
             dropdown.classList.remove('show');
-            document.removeEventListener('click', handler);
+            document.removeEventListener('click', handleOutsideClick);
         }
     }
+    
     if (dropdown.classList.contains('show')) {
-        document.addEventListener('click', handler);
+        document.addEventListener('click', handleOutsideClick);
     }
 }
 
 function searchWithEngine(engineUrl) {
-    const query = document.querySelector('input[name="q"]').value;
+    const query = document.querySelector('input[name="q"]').value.trim();
     if (!query) return;
+    
     window.location.href = engineUrl + encodeURIComponent(query);
     document.getElementById('searchDropdown').style.display = 'none';
 }
 
 function handleSearchSubmit(event) {
-    const engineUrl = document.getElementById('searchEngineUrl').value;
-    const query = document.querySelector('input[name="q"]').value;
-    if (engineUrl && query) {
-        window.location.href = engineUrl + encodeURIComponent(query);
-        document.getElementById('searchEngineUrl').value = '';
-        event.preventDefault();
-        return false;
-    }
-    else if (query) {
-        window.location.href = currentSearchURL + encodeURIComponent(query);
-        event.preventDefault();
-        return false;
-    }
     event.preventDefault();
+    
+    const engineUrl = document.getElementById('searchEngineUrl').value;
+    const query = document.querySelector('input[name="q"]').value.trim();
+    
+    if (!query) return false;
+    
+    if (engineUrl) {
+        window.location.href = engineUrl + encodeURIComponent(query);
+    } else {
+        window.location.href = currentSearchURL + encodeURIComponent(query);
+    }
+    
     return false;
 }
 
@@ -73,27 +101,24 @@ function updateSearchEngine() {
     const searchEngineUrl = document.getElementById('searchEngineUrl').value;
     document.getElementById('searchForm').setAttribute('data-search-url', searchEngineUrl);
 }
-updateSearchEngine();
 
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        const editBookmarkModal = document.getElementById('editBookmarkModal');
-        if (editBookmarkModal && editBookmarkModal.style.display === 'flex') {
-            closeEditBookmarkModal();
-        }
-        const editSearchEngineModal = document.getElementById('editSearchEngineModal');
-        if (editSearchEngineModal && editSearchEngineModal.style.display === 'flex') {
-            closeEditSearchEngineModal();
-        }
-        const settingsPopup = document.getElementById('settingsPopup');
-        const backdrop = document.getElementById('backdrop');
-        if (settingsPopup && settingsPopup.style.display === 'block') {
-            settingsPopup.style.display = "none";
-            if (backdrop) backdrop.style.display = "none";
-            document.body.classList.remove('no-scroll');
-        }
+/**
+ * Modal & UI controls
+ */
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = 'none';
     }
-});
+}
+
+function closeEditBookmarkModal() {
+    closeModal('editBookmarkModal');
+}
+
+function closeEditSearchEngineModal() {
+    closeModal('editSearchEngineModal');
+}
 
 function toggleSettings() {
     const backdrop = document.getElementById('backdrop');
@@ -101,13 +126,12 @@ function toggleSettings() {
     const body = document.body;
     const isVisible = settingsPopup.style.display === "block";
 
+    settingsPopup.style.display = isVisible ? "none" : "block";
+    backdrop.style.display = isVisible ? "none" : "block";
+    
     if (isVisible) {
-        settingsPopup.style.display = "none";
-        backdrop.style.display = "none";
         body.classList.remove('no-scroll');
     } else {
-        settingsPopup.style.display = "block";
-        backdrop.style.display = "block";
         body.classList.add('no-scroll');
     }
 }
@@ -117,24 +141,14 @@ function editBookmark(index, name, url, category) {
     document.getElementById('edit_bookmark_name').value = name;
     document.getElementById('edit_bookmark_url').value = url;
     document.getElementById('edit_bookmark_category').value = category;
-
     document.getElementById('editBookmarkModal').style.display = 'flex';
-}
-
-function closeEditBookmarkModal() {
-    document.getElementById('editBookmarkModal').style.display = 'none';
 }
 
 function editSearchEngine(index, name, url) {
     document.getElementById('edit_search_engine_index').value = index;
     document.getElementById('edit_search_engine_name').value = name;
     document.getElementById('edit_search_engine_url').value = url;
-
     document.getElementById('editSearchEngineModal').style.display = 'flex';
-}
-
-function closeEditSearchEngineModal() {
-    document.getElementById('editSearchEngineModal').style.display = 'none';
 }
 
 function updateSearchButtons() {
@@ -145,17 +159,40 @@ function updateSearchButtons() {
 
     searchBtn.disabled = isEmpty;
     dropdownBtn.disabled = isEmpty;
-
-    if (isEmpty) {
-        searchBtn.classList.add('disabled');
-        dropdownBtn.classList.add('disabled');
-    } else {
-        searchBtn.classList.remove('disabled');
-        dropdownBtn.classList.remove('disabled');
-    }
+    
+    searchBtn.classList.toggle('disabled', isEmpty);
+    dropdownBtn.classList.toggle('disabled', isEmpty);
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+/**
+ * Keyboard controls
+ */
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const modals = [
+            { id: 'editBookmarkModal', closeFunc: closeEditBookmarkModal },
+            { id: 'editSearchEngineModal', closeFunc: closeEditSearchEngineModal }
+        ];
+
+        for (const modal of modals) {
+            const element = document.getElementById(modal.id);
+            if (element && element.style.display === 'flex') {
+                modal.closeFunc();
+                return;
+            }
+        }
+
+        const settingsPopup = document.getElementById('settingsPopup');
+        if (settingsPopup && settingsPopup.style.display === 'block') {
+            toggleSettings();
+        }
+    }
+});
+
+/**
+ * Search engines ordering & drag and drop
+ */
+document.addEventListener('DOMContentLoaded', () => {
     const input = document.querySelector('input[name="q"]');
     const list = document.getElementById('searchEnginesList');
     const orderInput = document.getElementById('search_engines_order');
@@ -169,6 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     input.addEventListener('input', updateSearchButtons);
     updateSearchButtons();
+    updateSearchEngine();
 
     function getCurrentOrder() {
         return Array.from(list.querySelectorAll('.search-engine-item')).map(
@@ -177,10 +215,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateOrderInput() {
-        const order = [];
-        list.querySelectorAll('.search-engine-item').forEach(item => {
-            order.push(Number(item.getAttribute('data-index')));
-        });
+        const order = Array.from(list.querySelectorAll('.search-engine-item'))
+            .map(item => Number(item.getAttribute('data-index')));
         orderInput.value = JSON.stringify(order);
     }
 
@@ -191,20 +227,19 @@ document.addEventListener('DOMContentLoaded', function() {
         placementButtons.style.display = changed ? 'block' : 'none';
     }
 
+    // Drag and drop functionality
     let draggedItem = null;
     let dragAllowed = false;
     
-    list.addEventListener('mousedown', function(e) {
-        if (e.target.classList.contains('drag-handle')) {
-            dragAllowed = true;
-        }
+    list.addEventListener('mousedown', (e) => {
+        dragAllowed = e.target.classList.contains('drag-handle');
     });
     
-    list.addEventListener('mouseup', function(e) {
+    list.addEventListener('mouseup', () => {
         dragAllowed = false;
     });
     
-    list.addEventListener('dragstart', function(e) {
+    list.addEventListener('dragstart', (e) => {
         if (e.target.classList.contains('search-engine-item') && dragAllowed) {
             draggedItem = e.target;
             e.dataTransfer.effectAllowed = 'move';
@@ -213,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    list.addEventListener('dragover', function(e) {
+    list.addEventListener('dragover', (e) => {
         e.preventDefault();
         const target = e.target.closest('.search-engine-item');
         if (target && target !== draggedItem) {
@@ -223,18 +258,18 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    list.addEventListener('drop', function(e) {
+    list.addEventListener('drop', (e) => {
         e.preventDefault();
         updateOrderInput();
         checkOrderChanged();
     });
     
-    list.addEventListener('dragend', function(e) {
+    list.addEventListener('dragend', () => {
         updateOrderInput();
         checkOrderChanged();
     });
 
-    resetPlacementBtn.addEventListener('click', function() {
+    resetPlacementBtn.addEventListener('click', () => {
         const items = Array.from(list.querySelectorAll('.search-engine-item'));
         items.sort((a, b) => {
             const nameA = a.querySelector('span:nth-child(2)').textContent.trim();
@@ -246,6 +281,7 @@ document.addEventListener('DOMContentLoaded', function() {
         checkOrderChanged();
     });
 
+    // General settings management
     function isGeneralSettingsDirty() {
         return (
             favoritesOnlyCheckbox.checked !== originalGeneralSettings.favorites_only ||
@@ -260,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function() {
     favoritesOnlyCheckbox.addEventListener('change', updateResetGeneralBtnVisibility);
     colorSchemeSelect.addEventListener('change', updateResetGeneralBtnVisibility);
 
-    resetGeneralBtn.addEventListener('click', function() {
+    resetGeneralBtn.addEventListener('click', () => {
         favoritesOnlyCheckbox.checked = originalGeneralSettings.favorites_only;
         colorSchemeSelect.value = originalGeneralSettings.color_scheme;
         updateResetGeneralBtnVisibility();
@@ -271,6 +307,9 @@ document.addEventListener('DOMContentLoaded', function() {
     updateResetGeneralBtnVisibility();
 });
 
+/**
+ * Bookmark suggestions
+ */
 (function() {
     const searchInput = document.querySelector('.search-input');
     const suggestionsBox = document.getElementById('bookmarkSuggestions');
@@ -279,24 +318,44 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function filterBookmarks(query) {
         if (!query.trim()) return [];
+        
         query = query.toLowerCase();
         const separators = /[\/\.,:\s]+/;
+        
         return bookmarks
             .map((b, idx) => ({...b, _idx: idx}))
             .filter(b => {
-                function matchField(field) {
+                const matchField = (field) => {
                     if (!field) return false;
                     return field
                         .toLowerCase()
                         .split(separators)
                         .some(word => word.startsWith(query));
-                }
-                return (
-                    matchField(b.name) ||
-                    matchField(b.url) ||
-                    matchField(b.category)
-                );
+                };
+                
+                return matchField(b.name) || matchField(b.url) || matchField(b.category);
             });
+    }
+
+    function escapeHtml(str) {
+        return (str || '').replace(/[&<>"']/g, (m) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[m]);
+    }
+
+    function highlightMatch(text, query, separators) {
+        if (!text) return '';
+        
+        const lowerQuery = query.toLowerCase();
+        const parts = text.split(new RegExp(`(${separators.source})`, 'g'));
+        
+        return parts.map(part => {
+            if (!separators.test(part) && part.toLowerCase().startsWith(lowerQuery) && lowerQuery.length > 0) {
+                return `<mark>${escapeHtml(part.substr(0, query.length))}</mark>${escapeHtml(part.substr(query.length))}`;
+            } else {
+                return escapeHtml(part);
+            }
+        }).join('');
     }
 
     function renderSuggestions(suggestions) {
@@ -306,8 +365,10 @@ document.addEventListener('DOMContentLoaded', function() {
             suggestionsBox.style.maxHeight = '0';
             return;
         }
+        
         const query = searchInput.value.trim().toLowerCase();
         const separators = /[\/\.,:\s]+/;
+        
         suggestionsBox.innerHTML = suggestions.map((b, i) => {
             const highlightedTitle = highlightMatch(b.name, query, separators);
             const urlNoProto = b.url.replace(/^[a-z]+:\/\//i, '').replace(/\/$/, '');
@@ -319,6 +380,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const matchingCategories = categories.filter(cat =>
                     cat.toLowerCase().split(separators).some(word => word.startsWith(query))
                 );
+                
                 if (matchingCategories.length) {
                     categoryPopup = `
                         <div class="category-popup">
@@ -330,103 +392,30 @@ document.addEventListener('DOMContentLoaded', function() {
     
             return `
                 <a class="bookmark-suggestion-item${i === activeIndex ? ' active' : ''}" 
-                    data-idx="${b._idx}" href="${escapeHtml(b.url)}" tabindex="0">
-                    <img src="${b.image ? b.image : ''}" class="bookmark-suggestion-favicon" alt="">
+                   data-idx="${b._idx}" href="${escapeHtml(b.url)}" tabindex="0">
+                    <img src="${b.image || ''}" class="bookmark-suggestion-favicon" alt="">
                     <span class="bookmark-suggestion-title">${highlightedTitle}</span>
                     <span class="bookmark-suggestion-url">${highlightedUrl}</span>
                     ${categoryPopup}
                 </a>
             `;
         }).join('');
+        
         suggestionsBox.classList.add('show');
         suggestionsBox.style.maxHeight = suggestionsBox.scrollHeight + 'px';
     }
-
-    function escapeHtml(str) {
-        return (str || '').replace(/[&<>"']/g, function(m) {
-            return ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[m];
-        });
-    }
-
-    searchInput.addEventListener('input', function(e) {
-        const val = e.target.value;
-        if (val.length < 2) {
-            suggestionsBox.classList.remove('show');
-            suggestionsBox.innerHTML = '';
-            suggestionsBox.style.maxHeight = '0';
-            return;
-        }
-        currentSuggestions = filterBookmarks(val);
-        activeIndex = -1;
-        renderSuggestions(currentSuggestions);
-        positionSuggestionsBox();
-    });
-
-    searchInput.addEventListener('keydown', function(e) {
-        if (!currentSuggestions.length) return;
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            activeIndex = (activeIndex + 1) % currentSuggestions.length;
-            renderSuggestions(currentSuggestions);
-            scrollActiveIntoView();
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            activeIndex = (activeIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
-            renderSuggestions(currentSuggestions);
-            scrollActiveIntoView();
-        } else if (e.key === 'Enter') {
-            if (activeIndex >= 0 && currentSuggestions[activeIndex]) {
-                e.preventDefault();
-                window.location.href = currentSuggestions[activeIndex].url;
-            }
-        } else if (e.key === 'Escape') {
-            suggestionsBox.classList.remove('show');
-        }
-    });
-
-    suggestionsBox.addEventListener('mousedown', function(e) {
-        if (e.button !== 0) {
-            e.preventDefault();
-            return;
-        }
-        const item = e.target.closest('.bookmark-suggestion-item');
-        if (item && item.tagName === 'A') {
-            // Let browser handle left-click navigation
-        }
-    });
-
-    suggestionsBox.addEventListener('transitionend', function(e) {
-        if (suggestionsBox.classList.contains('show') && e.propertyName === 'max-height') {
-            suggestionsBox.style.maxHeight = suggestionsBox.scrollHeight + 'px';
-        }
-    });
-
-    searchInput.addEventListener('focus', function(e) {
-        const val = e.target.value;
-        if (val.length < 2) {
-            suggestionsBox.classList.remove('show');
-            suggestionsBox.innerHTML = '';
-            suggestionsBox.style.maxHeight = '0';
-            return;
-        }
-        currentSuggestions = filterBookmarks(val);
-        activeIndex = -1;
-        renderSuggestions(currentSuggestions);
-        positionSuggestionsBox();
-    });
 
     function positionSuggestionsBox() {
         const rect = searchInput.getBoundingClientRect();
         suggestionsBox.style.position = 'absolute';
         suggestionsBox.style.left = rect.left + 'px';
+        suggestionsBox.style.width = rect.width + 1 + 'px';
+        
         if (window.innerWidth > 768) {
             suggestionsBox.style.top = (rect.bottom + window.scrollY) + 'px';
         } else {
             suggestionsBox.style.top = '';
         }
-        suggestionsBox.style.width = rect.width + 1 + 'px';
     }
 
     function scrollActiveIntoView() {
@@ -434,16 +423,79 @@ document.addEventListener('DOMContentLoaded', function() {
         if (active) active.scrollIntoView({block: 'nearest'});
     }
 
-    function highlightMatch(text, query, separators) {
-        if (!text) return '';
-        const lowerQuery = query.toLowerCase();
-        const parts = text.split(new RegExp(`(${separators.source})`, 'g'));
-        return parts.map(part => {
-            if (!separators.test(part) && part.toLowerCase().startsWith(lowerQuery) && lowerQuery.length > 0) {
-                return `<mark>${escapeHtml(part.substr(0, query.length))}</mark>${escapeHtml(part.substr(query.length))}`;
-            } else {
-                return escapeHtml(part);
-            }
-        }).join('');
+    function hideSuggestions() {
+        suggestionsBox.classList.remove('show');
+        suggestionsBox.innerHTML = '';
+        suggestionsBox.style.maxHeight = '0';
     }
+
+    // Event listeners for the search input
+    searchInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val.length < 2) {
+            hideSuggestions();
+            return;
+        }
+        
+        currentSuggestions = filterBookmarks(val);
+        activeIndex = -1;
+        renderSuggestions(currentSuggestions);
+        positionSuggestionsBox();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+        if (!currentSuggestions.length) return;
+        
+        switch (e.key) {
+            case 'ArrowDown':
+                e.preventDefault();
+                activeIndex = (activeIndex + 1) % currentSuggestions.length;
+                renderSuggestions(currentSuggestions);
+                scrollActiveIntoView();
+                break;
+                
+            case 'ArrowUp':
+                e.preventDefault();
+                activeIndex = (activeIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+                renderSuggestions(currentSuggestions);
+                scrollActiveIntoView();
+                break;
+                
+            case 'Enter':
+                if (activeIndex >= 0 && currentSuggestions[activeIndex]) {
+                    e.preventDefault();
+                    window.location.href = currentSuggestions[activeIndex].url;
+                }
+                break;
+                
+            case 'Escape':
+                hideSuggestions();
+                break;
+        }
+    });
+
+    searchInput.addEventListener('focus', (e) => {
+        const val = e.target.value;
+        if (val.length < 2) {
+            hideSuggestions();
+            return;
+        }
+        
+        currentSuggestions = filterBookmarks(val);
+        activeIndex = -1;
+        renderSuggestions(currentSuggestions);
+        positionSuggestionsBox();
+    });
+
+    suggestionsBox.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) {
+            e.preventDefault();
+        }
+    });
+
+    suggestionsBox.addEventListener('transitionend', (e) => {
+        if (suggestionsBox.classList.contains('show') && e.propertyName === 'max-height') {
+            suggestionsBox.style.maxHeight = suggestionsBox.scrollHeight + 'px';
+        }
+    });
 })();

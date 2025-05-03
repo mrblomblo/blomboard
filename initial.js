@@ -1,18 +1,31 @@
-document.addEventListener('DOMContentLoaded', function() {
+/**
+ * Handle browser-specific favicon functionality
+ */
+document.addEventListener('DOMContentLoaded', () => {
+    /**
+     * Sets the favicon to match the browser's native favicon for the new tab page
+     */
     function setNativeBrowserFavicon() {
         const faviconElement = document.getElementById('dynamic-favicon');
         const browserInfo = getBrowserInfo();
         
-        let faviconUrl = "/startpage/favicon.ico";
-
-        if (browserInfo.name === 'Chrome' || browserInfo.name === 'Chromium') {
-            faviconUrl = "chrome://favicon/size/64@1x/chrome://new-tab-page/";
-        } else if (browserInfo.name === 'Firefox') {
-            faviconUrl = "chrome://branding/content/icon32.png";
-        } else if (browserInfo.name === 'Edge') {
-            faviconUrl = "edge://favicon/size/64@1x/edge://new-tab-page/";
-        } else if (browserInfo.name === 'Opera') {
-            faviconUrl = "chrome://favicon/size/64@1x/opera://startpage/";
+        let faviconUrl = "/startpage/favicon.ico"; // Default fallback
+        
+        // Set browser-specific favicon URLs
+        switch (browserInfo.name) {
+            case 'Chrome':
+            case 'Chromium':
+                faviconUrl = "chrome://favicon/size/64@1x/chrome://new-tab-page/";
+                break;
+            case 'Firefox':
+                faviconUrl = "chrome://branding/content/icon32.png";
+                break;
+            case 'Edge':
+                faviconUrl = "edge://favicon/size/64@1x/edge://new-tab-page/";
+                break;
+            case 'Opera':
+                faviconUrl = "chrome://favicon/size/64@1x/opera://startpage/";
+                break;
         }
         
         try {
@@ -20,10 +33,14 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log("Set favicon to:", faviconUrl);
         } catch (error) {
             console.error("Error setting favicon:", error);
-            faviconElement.href = "/startpage/favicon.ico";
+            faviconElement.href = "/startpage/favicon.ico"; // Fallback on error
         }
     }
     
+    /**
+     * Detects the current browser based on user agent
+     * @returns {Object} Object containing browser name and userAgent
+     */
     function getBrowserInfo() {
         const userAgent = navigator.userAgent.toLowerCase();
         let name = "Unknown";
@@ -45,5 +62,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return { name, userAgent };
     }
     
+    // Initialize favicon when DOM is loaded
     setNativeBrowserFavicon();
 });
