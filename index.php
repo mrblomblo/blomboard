@@ -543,14 +543,18 @@ foreach ($_SESSION['search_engines'] as $engine) {
     <script src="initial.js"></script>
     <script>
         const currentSearchURL = "<?php echo $currentSearchURL; ?>";
+        const bookmarks = <?php echo json_encode($_SESSION['bookmarks']); ?>;
 
         const originalOrder = [
             <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
                 "<?php echo addslashes($engine['name']); ?>",
             <?php endforeach; ?>
         ];
-
-        const bookmarks = <?php echo json_encode($_SESSION['bookmarks']); ?>;
+        
+        const originalGeneralSettings = {
+            favorites_only: <?php echo !empty($_SESSION['favorites_only']) ? 'true' : 'false'; ?>,
+            color_scheme: "<?php echo addslashes($_SESSION['color_scheme']); ?>"
+        };
     </script>
 </head>
 <body>
@@ -827,7 +831,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                 <?php endif; ?>>
                                 Apply
                             </button>
-                            <button type="button" id="resetPlacementBtn" class="apply-settings-btn" style="margin-left: 0.5em;">Reset</button>
+                            <button type="button" id="resetPlacementBtn" class="apply-settings-btn delete-engine-btn">Reset</button>
                         </div>
                     </form>
                 </div>
@@ -848,8 +852,13 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         </select>
                         <br>
                         <button type="submit" name="save_general_settings" style="margin-top:1em;">Save Settings</button>
+                        <button type="button" id="resetGeneralSettingsBtn" class="save_general_settings delete-engine-btn">Reset</button>
                     </form>
                 </div>
+
+                <p class="settings-content-footer">
+                    Made with <a>&#9829;</a> by Blomblo <a style="color: var(--overlay0);">•</a> <a href="https://github.com/mrblomblo" title="Visit Blomblo's GitHub page">GitHub</a>
+                </p>
             </div>
         </div>
     </div>

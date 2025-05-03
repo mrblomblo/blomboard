@@ -156,11 +156,16 @@ function updateSearchButtons() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    const input = document.querySelector('input[name="q"]');
     const list = document.getElementById('searchEnginesList');
     const orderInput = document.getElementById('search_engines_order');
     const placementButtons = document.getElementById('placementButtons');
-    const resetBtn = document.getElementById('resetPlacementBtn');
-    const input = document.querySelector('input[name="q"]');
+    const resetPlacementBtn = document.getElementById('resetPlacementBtn');
+    const resetGeneralBtn = document.getElementById('resetGeneralSettingsBtn');
+    const favoritesOnlyCheckbox = document.getElementById('favorites_only');
+    const colorSchemeSelect = document.getElementById('color_scheme');
+
+    resetGeneralBtn.style.display = 'none';
     
     input.addEventListener('input', updateSearchButtons);
     updateSearchButtons();
@@ -229,7 +234,7 @@ document.addEventListener('DOMContentLoaded', function() {
         checkOrderChanged();
     });
 
-    resetBtn.addEventListener('click', function() {
+    resetPlacementBtn.addEventListener('click', function() {
         const items = Array.from(list.querySelectorAll('.search-engine-item'));
         items.sort((a, b) => {
             const nameA = a.querySelector('span:nth-child(2)').textContent.trim();
@@ -241,8 +246,29 @@ document.addEventListener('DOMContentLoaded', function() {
         checkOrderChanged();
     });
 
+    function isGeneralSettingsDirty() {
+        return (
+            favoritesOnlyCheckbox.checked !== originalGeneralSettings.favorites_only ||
+            colorSchemeSelect.value !== originalGeneralSettings.color_scheme
+        );
+    }
+
+    function updateResetGeneralBtnVisibility() {
+        resetGeneralBtn.style.display = isGeneralSettingsDirty() ? 'inline-block' : 'none';
+    }
+
+    favoritesOnlyCheckbox.addEventListener('change', updateResetGeneralBtnVisibility);
+    colorSchemeSelect.addEventListener('change', updateResetGeneralBtnVisibility);
+
+    resetGeneralBtn.addEventListener('click', function() {
+        favoritesOnlyCheckbox.checked = originalGeneralSettings.favorites_only;
+        colorSchemeSelect.value = originalGeneralSettings.color_scheme;
+        updateResetGeneralBtnVisibility();
+    });
+
     updateOrderInput();
     checkOrderChanged();
+    updateResetGeneralBtnVisibility();
 });
 
 (function() {
