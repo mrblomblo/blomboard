@@ -5,6 +5,7 @@ $DEMO_MODE = false; // Set to true to enable demo mode, DISABLE THIS IF YOU ARE 
 $_SESSION['bookmarks'] = $_SESSION['bookmarks'] ?? [];
 $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
 $_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? [];
+$_SESSION['color_scheme'] = $_SESSION['color_scheme'] ?? 'auto';
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -22,8 +23,16 @@ if ($DEMO_MODE) {
 if (!$DEMO_MODE && file_exists($generalSettingsFile)) {
     $settings = json_decode(file_get_contents($generalSettingsFile), true);
     $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
-} else if (!isset($_SESSION['favorites_only'])) {
-    $_SESSION['favorites_only'] = false;
+    if (isset($settings['color_scheme']) && !isset($_SESSION['color_scheme'])) {
+        $_SESSION['color_scheme'] = $settings['color_scheme'];
+    }
+} else {
+    if (!isset($_SESSION['favorites_only'])) {
+        $_SESSION['favorites_only'] = false;
+    }
+    if (!isset($_SESSION['color_scheme'])) {
+        $_SESSION['color_scheme'] = 'auto';
+    }
 }
 
 if (empty($_SESSION['bookmarks'])) {
@@ -334,6 +343,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if (isset($_POST['color_scheme'])) {
+        $allowed = ['auto', 'light', 'dark'];
+        $scheme = in_array($_POST['color_scheme'], $allowed) ? $_POST['color_scheme'] : 'auto';
+        $_SESSION['color_scheme'] = $scheme;
+        if (!$DEMO_MODE) {
+            $result = file_put_contents(
+                dataPath('general_settings.json'),
+                json_encode([
+                    'favorites_only' => !empty($_SESSION['favorites_only']),
+                    'color_scheme' => $_SESSION['color_scheme']
+                ])
+            );
+            if ($result === false) {
+                die('Error saving general settings: Check directory permissions');
+            }
+        }
+    }
+
     header('Location: ' . $_SERVER['PHP_SELF']);
     exit;
 }
@@ -513,7 +540,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
 ?>
 
 <!DOCTYPE html>
-<html lang="en" prefers-color-scheme="dark">
+<html lang="en" <?php echo isset($_SESSION['color_scheme']) && $_SESSION['color_scheme'] !== 'auto' ? 'prefers-color-scheme="' . htmlspecialchars($_SESSION['color_scheme']) . '"' : ''; ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -774,7 +801,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                     <span class="drag-handle">☰</span>
                                     <span><?php echo htmlspecialchars($engine['name']); ?></span>
 
-                                    <div class="engine-actions" style="display:inline;">
+                                    <div class="engine-actions">
                                         <?php if ($engine['name'] === $_SESSION['default_search_engine']): ?>
                                             <span class="default-indicator">Default</span>
                                         <?php endif; ?>
@@ -821,7 +848,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <h3>General Settings</h3>
 
                     <form method="post" id="favoritesOnlyForm">
-                    <input type="hidden" name="favoritesOnlyForm" value="1">
+                        <input type="hidden" name="favoritesOnlyForm" value="1">
                         <label>
                             <input type="checkbox" name="favorites_only" id="favorites_only"
                                 <?php if (!empty($_SESSION['favorites_only'])) echo 'checked'; ?>
@@ -829,6 +856,15 @@ foreach ($_SESSION['search_engines'] as $engine) {
                             >
                             Show only Favorite bookmarks
                         </label>
+                    </form>
+
+                    <form method="post" id="colorSchemeForm" style="margin-top:1em;">
+                        <label for="color_scheme">Color Scheme:</label>
+                        <select name="color_scheme" id="color_scheme" onchange="this.form.submit()">
+                            <option value="auto" <?php if ($_SESSION['color_scheme'] === 'auto') echo 'selected'; ?>>Auto (System)</option>
+                            <option value="light" <?php if ($_SESSION['color_scheme'] === 'light') echo 'selected'; ?>>Light</option>
+                            <option value="dark" <?php if ($_SESSION['color_scheme'] === 'dark') echo 'selected'; ?>>Dark</option>
+                        </select>
                     </form>
                 </div>
             </div>
