@@ -997,6 +997,11 @@ button:hover {
         height: auto;
     }
 
+    .bookmark-item:hover .bookmark-item-rule {
+        margin-left: -10px;
+        margin-right: -10px;
+    }
+
     .category-title {
         font-size: 1.1rem;
     }
