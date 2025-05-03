@@ -127,7 +127,6 @@ h1 {
     border-width: 1px 0 1px 1px;
     border-radius: 13px 0 0 13px;
     font-size: 16px;
-    transition: border-radius 0.2s;
 }
 
 .search-button-group {
@@ -506,7 +505,7 @@ input[type="text"], input[type="url"], select {
     border-radius: 13px;
     font-size: 14px;
     outline: none;
-    transition: border-color 0.3s;
+    transition: border-color 0.3s, border-radius 0.2s;
 }
 
 input[type="text"]:focus, input[type="url"]:focus {
