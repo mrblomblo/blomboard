@@ -85,6 +85,7 @@ body {
     max-width: 100vw;
     min-width: 60vw;
     padding: 40px;
+    margin: 2em 0;
     border-radius: 43px;
     background-color: var(--base);
     display: block;
@@ -913,7 +914,29 @@ button:hover {
     text-align: center;
 }
 
+@media (max-width: 1000px) {
+    .container {
+        min-width: unset;
+        padding: 10px;
+    }
+}
+
 @media (max-width: 768px) {
+    .container {
+        padding: 5px;
+        border-radius: 23px;
+    }
+
+    .bookmarks-container, .search-container {
+        padding: 10px;
+        margin: 15px 5px;
+        border-radius: 23px;
+    }
+
+    .category {
+        margin-bottom: 3px;
+    }
+
     .form-grid {
         grid-template-columns: 1fr;
     }
@@ -961,19 +984,6 @@ button:hover {
 @media (max-width: 600px) {
     body {
         align-items: start;
-    }
-
-    .container {
-        min-width: unset;
-        padding: 5px;
-        margin-top: 20px;
-        border-radius: 33px;
-    }
-
-    .bookmarks-container, .search-container {
-        padding: 10px;
-        margin: 15px 5px;
-        border-radius: 23px;
     }
 
     .bookmark-item {
