@@ -534,6 +534,8 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 "<?php echo addslashes($engine['name']); ?>",
             <?php endforeach; ?>
         ];
+
+        const bookmarks = <?php echo json_encode($_SESSION['bookmarks']); ?>;
     </script>
 </head>
 <body>
@@ -563,6 +565,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     </div>
                 </div>
                 <input type="hidden" id="searchEngineUrl" name="engine_url" value="">
+                <div id="bookmarkSuggestions" class="bookmark-suggestions-dropdown"></div>
             </form>
         </div>
         

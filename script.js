@@ -224,3 +224,180 @@ document.addEventListener('DOMContentLoaded', function() {
     updateOrderInput();
     checkOrderChanged();
 });
+
+(function() {
+    const searchInput = document.querySelector('.search-input');
+    const suggestionsBox = document.getElementById('bookmarkSuggestions');
+    let activeIndex = -1;
+    let currentSuggestions = [];
+
+    function filterBookmarks(query) {
+        if (!query.trim()) return [];
+        query = query.toLowerCase();
+        const separators = /[\/\.,:\s]+/;
+        return bookmarks
+            .map((b, idx) => ({...b, _idx: idx}))
+            .filter(b => {
+                function matchField(field) {
+                    if (!field) return false;
+                    return field
+                        .toLowerCase()
+                        .split(separators)
+                        .some(word => word.startsWith(query));
+                }
+                return (
+                    matchField(b.name) ||
+                    matchField(b.url) ||
+                    matchField(b.category)
+                );
+            });
+    }
+
+    function renderSuggestions(suggestions) {
+        if (!suggestions.length) {
+            suggestionsBox.classList.remove('show');
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.maxHeight = '0';
+            return;
+        }
+        const query = searchInput.value.trim().toLowerCase();
+        const separators = /[\/\.,:\s]+/;
+        suggestionsBox.innerHTML = suggestions.map((b, i) => {
+            const highlightedTitle = highlightMatch(b.name, query, separators);
+            const urlNoProto = b.url.replace(/^[a-z]+:\/\//i, '').replace(/\/$/, '');
+            const highlightedUrl = highlightMatch(urlNoProto, query, separators);
+    
+            let categoryPopup = '';
+            if (b.category) {
+                const categories = b.category.split(',').map(cat => cat.trim());
+                const matchingCategories = categories.filter(cat =>
+                    cat.toLowerCase().split(separators).some(word => word.startsWith(query))
+                );
+                if (matchingCategories.length) {
+                    categoryPopup = `
+                        <div class="category-popup">
+                            ${matchingCategories.map(cat => highlightMatch(cat, query, separators)).join(', ')}
+                        </div>
+                    `;
+                }
+            }
+    
+            return `
+                <a class="bookmark-suggestion-item${i === activeIndex ? ' active' : ''}" 
+                    data-idx="${b._idx}" href="${escapeHtml(b.url)}" tabindex="0">
+                    <img src="${b.image ? b.image : ''}" class="bookmark-suggestion-favicon" alt="">
+                    <span class="bookmark-suggestion-title">${highlightedTitle}</span>
+                    <span class="bookmark-suggestion-url">${highlightedUrl}</span>
+                    ${categoryPopup}
+                </a>
+            `;
+        }).join('');
+        suggestionsBox.classList.add('show');
+        suggestionsBox.style.maxHeight = suggestionsBox.scrollHeight + 'px';
+    }
+
+    function escapeHtml(str) {
+        return (str || '').replace(/[&<>"']/g, function(m) {
+            return ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m];
+        });
+    }
+
+    searchInput.addEventListener('input', function(e) {
+        const val = e.target.value;
+        if (val.length < 2) {
+            suggestionsBox.classList.remove('show');
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.maxHeight = '0';
+            return;
+        }
+        currentSuggestions = filterBookmarks(val);
+        activeIndex = -1;
+        renderSuggestions(currentSuggestions);
+        positionSuggestionsBox();
+    });
+
+    searchInput.addEventListener('keydown', function(e) {
+        if (!currentSuggestions.length) return;
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeIndex = (activeIndex + 1) % currentSuggestions.length;
+            renderSuggestions(currentSuggestions);
+            scrollActiveIntoView();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIndex = (activeIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+            renderSuggestions(currentSuggestions);
+            scrollActiveIntoView();
+        } else if (e.key === 'Enter') {
+            if (activeIndex >= 0 && currentSuggestions[activeIndex]) {
+                e.preventDefault();
+                window.location.href = currentSuggestions[activeIndex].url;
+            }
+        } else if (e.key === 'Escape') {
+            suggestionsBox.classList.remove('show');
+        }
+    });
+
+    suggestionsBox.addEventListener('mousedown', function(e) {
+        if (e.button !== 0) {
+            e.preventDefault();
+            return;
+        }
+        const item = e.target.closest('.bookmark-suggestion-item');
+        if (item && item.tagName === 'A') {
+            // Let browser handle left-click navigation
+        }
+    });
+
+    suggestionsBox.addEventListener('transitionend', function(e) {
+        if (suggestionsBox.classList.contains('show') && e.propertyName === 'max-height') {
+            suggestionsBox.style.maxHeight = suggestionsBox.scrollHeight + 'px';
+        }
+    });
+
+    searchInput.addEventListener('focus', function(e) {
+        const val = e.target.value;
+        if (val.length < 2) {
+            suggestionsBox.classList.remove('show');
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.maxHeight = '0';
+            return;
+        }
+        currentSuggestions = filterBookmarks(val);
+        activeIndex = -1;
+        renderSuggestions(currentSuggestions);
+        positionSuggestionsBox();
+    });
+
+    function positionSuggestionsBox() {
+        const rect = searchInput.getBoundingClientRect();
+        suggestionsBox.style.position = 'absolute';
+        suggestionsBox.style.left = rect.left + 'px';
+        if (window.innerWidth > 768) {
+            suggestionsBox.style.top = (rect.bottom + window.scrollY) + 'px';
+        } else {
+            suggestionsBox.style.top = '';
+        }
+        suggestionsBox.style.width = rect.width + 1 + 'px';
+    }
+
+    function scrollActiveIntoView() {
+        const active = suggestionsBox.querySelector('.bookmark-suggestion-item.active');
+        if (active) active.scrollIntoView({block: 'nearest'});
+    }
+
+    function highlightMatch(text, query, separators) {
+        if (!text) return '';
+        const lowerQuery = query.toLowerCase();
+        const parts = text.split(new RegExp(`(${separators.source})`, 'g'));
+        return parts.map(part => {
+            if (!separators.test(part) && part.toLowerCase().startsWith(lowerQuery) && lowerQuery.length > 0) {
+                return `<mark>${escapeHtml(part.substr(0, query.length))}</mark>${escapeHtml(part.substr(query.length))}`;
+            } else {
+                return escapeHtml(part);
+            }
+        }).join('');
+    }
+})();
