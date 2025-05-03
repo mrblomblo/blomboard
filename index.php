@@ -325,28 +325,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if (isset($_POST['favorites_only'])) {
-        $_SESSION['favorites_only'] = true;
-    } elseif (isset($_POST['favoritesOnlyForm'])) {
-        $_SESSION['favorites_only'] = false;
-    }
-    if (isset($_POST['favorites_only']) || isset($_POST['favoritesOnlyForm'])) {
-        if (!$DEMO_MODE) {
-            $result = file_put_contents(
-                datapath('general_settings.json'),
-                json_encode(['favorites_only' => !empty($_SESSION['favorites_only'])])
-            );
+    // Combined General Settings handler
+    if (isset($_POST['save_general_settings'])) {
+        // Handle favorites_only
+        $_SESSION['favorites_only'] = !empty($_POST['favorites_only']);
 
-            if ($result === false) {
-                die('Error saving search engines: Check directory permissions');
-            }
-        }
-    }
-
-    if (isset($_POST['color_scheme'])) {
+        // Handle color_scheme
         $allowed = ['auto', 'light', 'dark'];
         $scheme = in_array($_POST['color_scheme'], $allowed) ? $_POST['color_scheme'] : 'auto';
         $_SESSION['color_scheme'] = $scheme;
+
         if (!$DEMO_MODE) {
             $result = file_put_contents(
                 dataPath('general_settings.json'),
@@ -359,10 +347,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 die('Error saving general settings: Check directory permissions');
             }
         }
-    }
 
-    header('Location: ' . $_SERVER['PHP_SELF']);
-    exit;
+        header('Location: ' . $_SERVER['PHP_SELF']);
+        exit;
+    }
 }
 
 function downloadAndSaveFavicon($url) {
@@ -689,7 +677,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         </span>
 
                         <label style="margin-bottom: 0;">
-                            <input type="checkbox" name="reset_bookmark_image" id="reset_bookmark_image">
+                            <input type="checkbox" name="reset_bookmark_image" id="reset_bookmark_image" class="button-toggle">
                             Auto-detect Image
                         </label>
                     </div>
@@ -846,25 +834,20 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                 <div class="form-section">
                     <h3>General Settings</h3>
-
-                    <form method="post" id="favoritesOnlyForm">
-                        <input type="hidden" name="favoritesOnlyForm" value="1">
+                    <form method="post" id="generalSettingsForm">
                         <label>
-                            <input type="checkbox" name="favorites_only" id="favorites_only"
-                                <?php if (!empty($_SESSION['favorites_only'])) echo 'checked'; ?>
-                                onchange="document.getElementById('favoritesOnlyForm').submit();"
-                            >
+                            <input type="checkbox" name="favorites_only" id="favorites_only" class="button-toggle"
+                                <?php if (!empty($_SESSION['favorites_only'])) echo 'checked'; ?>>
                             Show only Favorite bookmarks
                         </label>
-                    </form>
-
-                    <form method="post" id="colorSchemeForm" style="margin-top:1em;">
-                        <label for="color_scheme">Color Scheme:</label>
-                        <select name="color_scheme" id="color_scheme" onchange="this.form.submit()">
+                        <label for="color_scheme" style="margin-top:1em;">Color Scheme:</label>
+                        <select name="color_scheme" id="color_scheme">
                             <option value="auto" <?php if ($_SESSION['color_scheme'] === 'auto') echo 'selected'; ?>>Auto (System)</option>
                             <option value="light" <?php if ($_SESSION['color_scheme'] === 'light') echo 'selected'; ?>>Light</option>
                             <option value="dark" <?php if ($_SESSION['color_scheme'] === 'dark') echo 'selected'; ?>>Dark</option>
                         </select>
+                        <br>
+                        <button type="submit" name="save_general_settings" style="margin-top:1em;">Save Settings</button>
                     </form>
                 </div>
             </div>
