@@ -99,8 +99,11 @@ if (!isset($_SESSION['default_search_engine']) && !empty($_SESSION['search_engin
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['add_bookmark'])) {
-        $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
-        $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
+        $imagePath = downloadAndSaveFavicon($_POST['bookmark_url']);
+        if (!$imagePath) {
+            $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
+            $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
+        }
 
         $newBookmark = [
             "name" => $_POST['bookmark_name'],
@@ -125,46 +128,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     
-if (isset($_POST['edit_bookmark'])) {
-    $index = $_POST['bookmark_index'];
-    if (isset($_SESSION['bookmarks'][$index])) {
-        if (!empty($_POST['reset_bookmark_image'])) {
-            $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
-            $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
-        } else {
-            if ($DEMO_MODE) {
-                $imagePath = null;
+    if (isset($_POST['edit_bookmark'])) {
+        $index = $_POST['bookmark_index'];
+        if (isset($_SESSION['bookmarks'][$index])) {
+            if (!empty($_POST['reset_bookmark_image'])) {
+                $imagePath = downloadAndSaveFavicon($_POST['bookmark_url']);
+                if (!$imagePath) {
+                    $domain = parse_url($_POST['bookmark_url'], PHP_URL_HOST);
+                    $imagePath = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
+                }
             } else {
-                $imagePath = handleImageUpload('bookmark_image');
+                if ($DEMO_MODE) {
+                    $imagePath = null;
+                } else {
+                    $imagePath = handleImageUpload('bookmark_image');
+                }
+                if (!$imagePath) {
+                    $imagePath = $_SESSION['bookmarks'][$index]['image'] ?? (
+                        downloadAndSaveFavicon($_POST['bookmark_url']) ?: 
+                        'https://icons.duckduckgo.com/ip3/' . urlencode(parse_url($_POST['bookmark_url'], PHP_URL_HOST)) . '.ico'
+                    );
+                }
             }
-            if (!$imagePath) {
-                $imagePath = $_SESSION['bookmarks'][$index]['image'] ?? (
-                    'https://icons.duckduckgo.com/ip3/' . urlencode(parse_url($_POST['bookmark_url'], PHP_URL_HOST)) . '.ico'
+    
+            $_SESSION['bookmarks'][$index] = [
+                "name" => $_POST['bookmark_name'],
+                "url" => $_POST['bookmark_url'],
+                "category" => $_POST['bookmark_category'],
+                "image" => $imagePath
+            ];
+    
+            if (!$DEMO_MODE) {
+                $result = file_put_contents(
+                    dataPath('bookmarks.json'),
+                    json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
                 );
+    
+                if ($result === false) {
+                    die('Error saving bookmarks: Check directory permissions');
+                }
+    
+                cleanupUploads(); 
             }
-        }
-
-        $_SESSION['bookmarks'][$index] = [
-            "name" => $_POST['bookmark_name'],
-            "url" => $_POST['bookmark_url'],
-            "category" => $_POST['bookmark_category'],
-            "image" => $imagePath
-        ];
-
-        if (!$DEMO_MODE) {
-            $result = file_put_contents(
-                dataPath('bookmarks.json'),
-                json_encode($_SESSION['bookmarks'], JSON_PRETTY_PRINT)
-            );
-
-            if ($result === false) {
-                die('Error saving bookmarks: Check directory permissions');
-            }
-
-            cleanupUploads(); 
         }
     }
-}
 
     if (isset($_POST['favorite_bookmark'])) {
         $index = (int)$_POST['bookmark_index'];
@@ -240,10 +247,6 @@ if (isset($_POST['edit_bookmark'])) {
         }
     }
     
-    if (isset($_POST['set_default_search'])) {
-        $_SESSION['default_search_engine'] = $_POST['default_search_engine'];
-    }
-    
     if (isset($_POST['delete_bookmark'])) {
         $index = $_POST['bookmark_index'];
         if (isset($_SESSION['bookmarks'][$index])) {
@@ -262,6 +265,10 @@ if (isset($_POST['edit_bookmark'])) {
                 cleanupUploads(); 
             }
         }
+    }
+
+    if (isset($_POST['set_default_search'])) {
+        $_SESSION['default_search_engine'] = $_POST['default_search_engine'];
     }
     
     if (isset($_POST['delete_search_engine'])) {
@@ -334,6 +341,48 @@ if (isset($_POST['edit_bookmark'])) {
     exit;
 }
 
+function downloadAndSaveFavicon($url) {
+    $domain = parse_url($url, PHP_URL_HOST);
+    $faviconUrl = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
+
+    $tmpFile = tempnam(sys_get_temp_dir(), 'fav');
+    $faviconData = @file_get_contents($faviconUrl);
+    if ($faviconData === false) {
+        @unlink($tmpFile);
+        return null;
+    }
+    file_put_contents($tmpFile, $faviconData);
+
+    $mimeType = mime_content_type($tmpFile);
+    $uploadDir = __DIR__ . '/uploads/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+    $filename = uniqid() . '_' . $domain . '.ico';
+    $targetFile = $uploadDir . $filename;
+
+    if ($mimeType === 'image/x-icon' || strtolower(pathinfo($faviconUrl, PATHINFO_EXTENSION)) === 'ico') {
+        rename($tmpFile, $targetFile);
+        return 'uploads/' . $filename;
+    }
+
+    $fileArray = [
+        'name' => $domain . '.ico',
+        'type' => $mimeType,
+        'tmp_name' => $tmpFile,
+        'error' => UPLOAD_ERR_OK,
+        'size' => filesize($tmpFile)
+    ];
+    $_FILES['bookmark_image'] = $fileArray;
+
+    $localPath = handleImageUpload('bookmark_image');
+
+    @unlink($tmpFile);
+    unset($_FILES['bookmark_image']);
+
+    return $localPath;
+}
+
 function handleImageUpload($fieldName) {
     global $DEMO_MODE;
     if (isset($_FILES[$fieldName]) && !$DEMO_MODE) {
@@ -362,7 +411,12 @@ function handleImageUpload($fieldName) {
             list($width, $height, $type) = getimagesize($file['tmp_name']);
             $size = min($width, $height);
 
-            $image = imagecreatefromstring(file_get_contents($file['tmp_name']));
+            $imageData = file_get_contents($file['tmp_name']);
+            $image = imagecreatefromstring($imageData);
+            if ($image === false) {
+                return null;
+            }
+            
             $cropped = imagecrop($image, [
                 'x' => ($width - $size)/2, 
                 'y' => ($height - $size)/2, 
