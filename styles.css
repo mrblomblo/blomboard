@@ -1,4 +1,4 @@
-:root {
+:root, [prefers-color-scheme="dark"] {
     --rosewater: #f5e0dc;
     --flamingo: #f2cdcd;
     --pink: #f5c2e7;
@@ -435,6 +435,45 @@ h3 {
     margin-right: 10px;
 }
 
+input[type="checkbox"].button-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--surface2);
+    border: 2px solid var(--primary);
+    border-radius: 13px;
+    width: 2.5em;
+    height: 2.5em;
+    cursor: pointer;
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+input[type="checkbox"].button-toggle:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+input[type="checkbox"].button-toggle:after {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0.7em;
+    top: 0.35em;
+    width: 0.5em;
+    height: 1em;
+    border: solid var(--dark-text);
+    border-width: 0 0.3em 0.3em 0;
+    opacity: 0;
+    transform: rotate(45deg) scale(0.7);
+    transition: opacity 0.2s;
+}
+
+input[type="checkbox"].button-toggle:checked:after {
+    opacity: 1;
+}
+
 .image-upload {
     display: flex;
     align-items: end;
@@ -447,9 +486,13 @@ h3 {
 }
 
 label {
-    display: block;
-    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    cursor: pointer;
+    margin-bottom: 0.5em;
     font-weight: 500;
+    user-select: none;
 }
 
 input[type="text"], select {
