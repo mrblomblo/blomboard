@@ -10,6 +10,7 @@ $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
 $_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? false;
 $_SESSION['color_scheme'] = $_SESSION['color_scheme'] ?? 'auto';
 $_SESSION['enable_ai'] = $_SESSION['enable_ai'] ?? false;
+$_SESSION['enable_bookmarks'] = $_SESSION['enable_bookmarks'] ?? false;
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -171,6 +172,7 @@ $generalSettingsFile = getAppropriateFile('general_settings.json', 'demo_general
 if (file_exists($generalSettingsFile)) {
     $settings = json_decode(file_get_contents($generalSettingsFile), true);
     $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
+    $_SESSION['enable_bookmarks'] = !empty($settings['enable_bookmarks']);
     $_SESSION['color_scheme'] = !empty($settings['color_scheme']);
     $_SESSION['enable_ai'] = !empty($settings['enable_ai']);
 }
@@ -348,6 +350,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     elseif (isset($_POST['save_general_settings'])) {
         $_SESSION['favorites_only'] = !empty($_POST['favorites_only']);
+        $_SESSION['enable_bookmarks'] = !empty($_POST['enable_bookmarks']);
         $_SESSION['enable_ai'] = !empty($_POST['enable_ai']);
 
 
@@ -362,6 +365,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $settings['favorites_only'] = !empty($_SESSION['favorites_only']);
+        $settings['enable_bookmarks'] = !empty($_SESSION['enable_bookmarks']);
         $settings['enable_ai'] = !empty($_SESSION['enable_ai']);
 
         $settings['color_scheme'] = $_SESSION['color_scheme'];
@@ -440,7 +444,8 @@ foreach ($_SESSION['search_engines'] as $engine) {
         
         const originalGeneralSettings = {
             favorites_only: <?php echo !empty($_SESSION['favorites_only']) ? 'true' : 'false'; ?>,
-            enable_ai: <?php echo !empty($_SESSION['enable_ai']) ? 'false' : 'true'; ?>,
+            enable_bookmarks: <?php echo !empty($_SESSION['enable_bookmarks']) ? 'true' : 'false'; ?>,
+            enable_ai: <?php echo !empty($_SESSION['enable_ai']) ? 'true' : 'false'; ?>,
             color_scheme: "<?php echo addslashes($_SESSION['color_scheme']); ?>"
         };
     </script>
@@ -477,7 +482,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
             </form>
         </div>
         
-        <?php if (!empty($_SESSION['bookmarks'])): ?>
+        <?php if (!empty($_SESSION['bookmarks']) && $_SESSION['enable_bookmarks']): ?>
             <div class="inner-container secondary-inner-container">
                 <h2 class="bookmarks-title">Bookmarks</h2>
                 <?php foreach ($categories as $category): ?>
@@ -906,9 +911,15 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <h3>General Settings</h3>
                     <form method="post" id="generalSettingsForm">
                         <label>
+                            <input type="checkbox" name="enable_bookmarks" id="enable_bookmarks" class="button-toggle"
+                                <?php if (!empty($_SESSION['enable_bookmarks'])) echo 'checked'; ?>>
+                            Display the bookmarks section
+                        </label>
+
+                        <label>
                             <input type="checkbox" name="favorites_only" id="favorites_only" class="button-toggle"
                                 <?php if (!empty($_SESSION['favorites_only'])) echo 'checked'; ?>>
-                            Show only Favorite bookmarks
+                            Show only favorite bookmarks
                         </label>
 
                         <label>
