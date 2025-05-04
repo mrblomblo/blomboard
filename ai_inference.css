@@ -1,0 +1,177 @@
+.error {
+    color: var(--red);
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.info {
+    color: var(--green);
+    margin-bottom: 15px;
+}
+
+.chat-history {
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+.message {
+    margin-bottom: 15px;
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+.user-message {
+    background-color: color-mix(in srgb,var(--surface2) 90%, var(--blue) 10%);
+    margin-left: 20px;
+    border-left: 4px solid var(--blue);
+}
+
+.ai-message {
+    background-color: color-mix(in srgb,var(--surface2) 90%, var(--green) 10%);
+    margin-right: 20px;
+    border-left: 4px solid var(--green);
+}
+
+.message-header {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: var(--text);
+}
+
+code, kbd, samp {
+    color: unset;
+    background-color: var(--surface0);
+    border-radius: 0.35rem;
+    padding: 0.15rem 0.25rem;
+    font-family: monospace;
+    font-size: 1em;
+    word-wrap: break-word;
+}
+
+pre {
+    font-family: monospace;
+    font-size: 1em;
+    display: block;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    overflow: auto;
+    font-size: .875em;
+}
+
+pre code {
+    display: block;
+    background-color: var(--surface0);
+    border-radius: 0.35rem;
+    padding: 0.5rem;
+    font-size: inherit;
+    color: inherit;
+    word-break: normal;
+}
+
+table {
+    border-color: var(--subtext0);
+    border-style: solid;
+    border-spacing: 0;
+    border-collapse: separate;
+    border-radius: 0.35rem;
+    margin: 0.35rem;
+}
+
+table tbody, 
+table td, 
+table thead, 
+table th, 
+table tr {
+    border-color: inherit;
+    border-style: none;
+    border-bottom-style: none;
+    border-width: 2px;
+    border-bottom-width: 2px;
+}
+
+table > thead > tr:not(:last-child) > th, 
+table > thead > tr:not(:last-child) > td, 
+table > tbody > tr:not(:last-child) > th, 
+table > tbody > tr:not(:last-child) > td, 
+table > tr:not(:last-child) > td, 
+table > tr:not(:last-child) > th, 
+table > thead:not(:last-child), 
+table > tbody:not(:last-child) {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.config-status {
+    margin-bottom: 15px;
+    font-style: italic;
+    color: var(--text);
+    padding: 10px;
+    background-color: var(--overlay0);
+    border-radius: 13px;
+}
+
+.status-running {
+    color: var(--green);
+    font-weight: bold;
+}
+
+.status-starting {
+    color: var(--peach);
+    font-weight: bold;
+}
+
+.status-failed {
+    color: var(--red);
+    font-weight: bold;
+}
+
+.status-unknown {
+    color: var(--overlay1);
+}
+
+.status-check {
+    margin-top: 10px;
+}
+
+.status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.ai-instructions {
+    background-color: color-mix(in srgb, var(--surface1) 90%, var(--surface2) 10%);
+    border-left: 4px solid var(--primary);
+    padding: 15px;
+    margin: 15px 0 0;
+    border-radius: 13px;
+}
+
+.ai-instructions a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.copy-btn {
+    background-color: var(--overlay1);
+    color: var(--text);
+    border: none;
+    padding: 3px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.copy-btn:hover {
+    background-color: var(--overlay2);
+}

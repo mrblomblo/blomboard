@@ -91,6 +91,17 @@ body {
     display: block;
 }
 
+.inner-container {
+    background-color: var(--card);
+    border-radius: 33px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.secondary-inner-container {
+    margin-top: 20px;
+}
+
 .header {
     text-align: center;
     margin-bottom: 30px;
@@ -107,14 +118,6 @@ h1 {
 }
 
 /* Search section */
-.search-container {
-    background-color: var(--card);
-    border-radius: 33px;
-    padding: 30px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    margin-bottom: 30px;
-}
-
 .search-form {
     display: flex;
     max-width: 100%;
@@ -257,20 +260,7 @@ h1 {
     margin-right: 10px;
 }
 
-.search-container hr {
-    border: 1px solid var(--border);
-    margin: 20px 15px;
-}
-
 /* Bookmarks section */
-.bookmarks-container {
-    margin-top: 40px;
-    background-color: var(--card);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    border-radius: 33px;
-    padding: 20px;
-}
-
 .bookmarks-title {
     text-align: center;
     font-size: 2.5em;
@@ -806,12 +796,12 @@ button:hover {
     transition: background-color 0.2s, border-color 0.3s;
 }
 
-.search-container:has(.search-form input[type="text"]:focus) .bookmark-suggestion-item {
+.inner-container:has(.search-form input[type="text"]:focus) .bookmark-suggestion-item {
     border-left-color: var(--primary);
     border-right-color: var(--primary);
 }
 
-.search-container:has(.search-form input[type="text"]:focus) .bookmark-suggestion-item:last-child {
+.inner-container:has(.search-form input[type="text"]:focus) .bookmark-suggestion-item:last-child {
     border-bottom-color: var(--primary);
 }
 
@@ -832,12 +822,12 @@ button:hover {
     background: var(--surface2);
 }
 
-.search-container:has(.bookmark-suggestions-dropdown.show) .search-form input[type="text"] {
+.inner-container:has(.bookmark-suggestions-dropdown.show) .search-form input[type="text"] {
     border-bottom-left-radius: 0;
     border-bottom-color: var(--border);
 }
 
-.search-container:has(.bookmark-suggestions-dropdown.show) .search-button {
+.inner-container:has(.bookmark-suggestions-dropdown.show) .search-button {
     border-left-color: var(--primary);
 }
 
@@ -927,7 +917,7 @@ button:hover {
         border-radius: 23px;
     }
 
-    .bookmarks-container, .search-container {
+    .inner-container, .secondary-inner-container {
         padding: 10px;
         margin: 15px 5px;
         border-radius: 23px;
@@ -950,13 +940,13 @@ button:hover {
         border-radius: 0 0 13px 13px;
     }
 
-    .search-container,
+    .inner-container,
     .search-form {
         position: relative;
     }
 
-    .search-container:has(.bookmark-suggestions-dropdown.show) .search-dropdown-toggle,
-    .search-container:has(.bookmark-suggestions-dropdown.show) .search-button-group {
+    .inner-container:has(.bookmark-suggestions-dropdown.show) .search-dropdown-toggle,
+    .inner-container:has(.bookmark-suggestions-dropdown.show) .search-button-group {
         border-bottom-right-radius: 0;
         border-bottom-color: var(--border);
     }
