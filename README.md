@@ -10,4 +10,4 @@ A simple startpage for your browser.
 
 **CURRENT ISSUES:**
 - AI thing don't work
-- Color scheme dropdown always gets set to auto after reloading the page
+- Color scheme selection does not work
