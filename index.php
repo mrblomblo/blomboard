@@ -1,60 +1,26 @@
 <?php
 session_start();
 
-/**
- * Simple Bookmark Manager
- * 
- * A PHP-based bookmark manager that allows users to organize, add, edit, 
- * and delete bookmarks and search engines.
- */
-
-// Configuration
 define('DEMO_MODE', false); // Set to true to enable demo mode. DISABLE FOR PRODUCTION USE.
 define('DATA_DIR', __DIR__ . '/data/');
 define('UPLOAD_DIR', __DIR__ . '/uploads/');
 
-// Initialize session variables
 $_SESSION['bookmarks'] = $_SESSION['bookmarks'] ?? [];
 $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
 $_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? false;
 $_SESSION['color_scheme'] = $_SESSION['color_scheme'] ?? 'auto';
 
-// Error reporting
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-/**
- * Helper Functions
- */
-
-/**
- * Returns the full path to a data file
- *
- * @param string $filename The filename to get path for
- * @return string The full path to the data file
- */
 function dataPath($filename) {
     return DATA_DIR . $filename;
 }
 
-/**
- * Determines the appropriate file based on demo mode setting
- *
- * @param string $normalFile The regular file to use
- * @param string $demoFile The demo file to use
- * @return string The appropriate file path
- */
 function getAppropriateFile($normalFile, $demoFile) {
     return DEMO_MODE ? dataPath($demoFile) : dataPath($normalFile);
 }
 
-/**
- * Saves data to a JSON file
- *
- * @param string $file The file path to save to
- * @param mixed $data The data to save
- * @return bool True on success, false on failure
- */
 function saveJsonData($file, $data) {
     if (DEMO_MODE) {
         return true; // Don't save in demo mode
@@ -70,12 +36,6 @@ function saveJsonData($file, $data) {
     return $result !== false;
 }
 
-/**
- * Ensures a directory exists, creating it if necessary
- *
- * @param string $dir Directory path
- * @return bool True if directory exists or was created
- */
 function ensureDirectoryExists($dir) {
     if (!is_dir($dir)) {
         return mkdir($dir, 0755, true);
@@ -83,12 +43,6 @@ function ensureDirectoryExists($dir) {
     return true;
 }
 
-/**
- * Downloads and saves a favicon from a URL
- *
- * @param string $url The URL to get favicon for
- * @return string|null Path to saved favicon or null on failure
- */
 function downloadAndSaveFavicon($url) {
     if (DEMO_MODE) {
         return null;
@@ -135,12 +89,6 @@ function downloadAndSaveFavicon($url) {
     return $localPath;
 }
 
-/**
- * Handles image upload, processing, and saving
- *
- * @param string $fieldName Form field name
- * @return string|null Path to saved image or null on failure
- */
 function handleImageUpload($fieldName) {
     if (DEMO_MODE || !isset($_FILES[$fieldName]) || $_FILES[$fieldName]['error'] !== UPLOAD_ERR_OK) {
         return null;
@@ -153,7 +101,6 @@ function handleImageUpload($fieldName) {
     $targetFile = UPLOAD_DIR . $filename;
     $mimeType = mime_content_type($file['tmp_name']);
 
-    // Handle SVG separately
     if ($mimeType === 'image/svg+xml') {
         $svgContent = file_get_contents($file['tmp_name']);
         if (stripos($svgContent, '<script') !== false) {
@@ -164,7 +111,6 @@ function handleImageUpload($fieldName) {
         return 'uploads/' . $filename;
     } 
     
-    // Handle other image types
     list($width, $height, $type) = getimagesize($file['tmp_name']);
     $size = min($width, $height);
 
@@ -181,7 +127,6 @@ function handleImageUpload($fieldName) {
         'height' => $size
     ]);
 
-    // Save with appropriate format
     if (in_array($mimeType, ['image/png', 'image/gif', 'image/x-icon', 'image/vnd.microsoft.icon'])) {
         imagesavealpha($cropped, true);
         $transparent = imagecolorallocatealpha($cropped, 0, 0, 0, 127);
@@ -196,9 +141,6 @@ function handleImageUpload($fieldName) {
     return 'uploads/' . $filename;
 }
 
-/**
- * Cleans up unused image files
- */
 function cleanupUploads() {
     if (DEMO_MODE) {
         return;
@@ -206,7 +148,6 @@ function cleanupUploads() {
     
     $referenced = [];
 
-    // Find all referenced files in JSON data
     foreach (glob(DATA_DIR . '*.json') as $jsonFile) {
         $json = json_decode(file_get_contents($jsonFile), true);
         if (is_array($json)) {
@@ -218,7 +159,6 @@ function cleanupUploads() {
         }
     }
 
-    // Delete unreferenced files
     foreach (glob(UPLOAD_DIR . '*') as $file) {
         if (is_file($file) && !in_array(basename($file), $referenced)) {
             @unlink($file);
@@ -226,13 +166,8 @@ function cleanupUploads() {
     }
 }
 
-/**
- * Load Settings and Bookmarks
- */
-
-// Load general settings
 $generalSettingsFile = getAppropriateFile('general_settings.json', 'demo_general_settings.json');
-if (!DEMO_MODE && file_exists($generalSettingsFile)) {
+if (file_exists($generalSettingsFile)) {
     $settings = json_decode(file_get_contents($generalSettingsFile), true);
     $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
     if (isset($settings['color_scheme']) && !isset($_SESSION['color_scheme'])) {
@@ -240,7 +175,6 @@ if (!DEMO_MODE && file_exists($generalSettingsFile)) {
     }
 }
 
-// Load bookmarks if not already loaded
 if (empty($_SESSION['bookmarks'])) {
     $bookmarksFile = getAppropriateFile('bookmarks.json', 'demo_bookmarks.json');
     
@@ -260,7 +194,6 @@ if (empty($_SESSION['bookmarks'])) {
     }
 }
 
-// Load search engines if not already loaded
 if (empty($_SESSION['search_engines'])) {
     $searchEnginesFile = getAppropriateFile('search_engines.json', 'demo_search_engines.json');
     
@@ -272,16 +205,11 @@ if (empty($_SESSION['search_engines'])) {
     }
 }
 
-// Set default search engine if not set
 if (!isset($_SESSION['default_search_engine']) && !empty($_SESSION['search_engines'])) {
     $_SESSION['default_search_engine'] = $_SESSION['search_engines'][0]['name'];
 }
 
-/**
- * Handle Form Submissions
- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Add Bookmark
     if (isset($_POST['add_bookmark'])) {
         $imagePath = downloadAndSaveFavicon($_POST['bookmark_url']);
         if (!$imagePath) {
@@ -301,7 +229,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         cleanupUploads();
     }
     
-    // Edit Bookmark
     elseif (isset($_POST['edit_bookmark'])) {
         $index = $_POST['bookmark_index'];
         if (isset($_SESSION['bookmarks'][$index])) {
@@ -334,7 +261,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Toggle Favorite Bookmark
     elseif (isset($_POST['favorite_bookmark'])) {
         $index = (int)$_POST['bookmark_index'];
         if (isset($_SESSION['bookmarks'][$index])) {
@@ -351,7 +277,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     
-    // Add Search Engine
     elseif (isset($_POST['add_search_engine'])) {
         $newSearchEngine = [
             "name" => $_POST['search_engine_name'],
@@ -362,7 +287,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         saveJsonData(dataPath('search_engines.json'), $_SESSION['search_engines']);
     }
     
-    // Edit Search Engine
     elseif (isset($_POST['edit_search_engine'])) {
         $index = $_POST['search_engine_index'];
         if (isset($_SESSION['search_engines'][$index])) {
@@ -381,7 +305,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     
-    // Delete Bookmark
     elseif (isset($_POST['delete_bookmark'])) {
         $index = $_POST['bookmark_index'];
         if (isset($_SESSION['bookmarks'][$index])) {
@@ -391,12 +314,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Set Default Search Engine
     elseif (isset($_POST['set_default_search'])) {
         $_SESSION['default_search_engine'] = $_POST['default_search_engine'];
     }
     
-    // Delete Search Engine
     elseif (isset($_POST['delete_search_engine'])) {
         $index = $_POST['search_engine_index'];
         if (isset($_SESSION['search_engines'][$index]) && count($_SESSION['search_engines']) > 1) {
@@ -409,7 +330,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Apply Search Engines Order
     elseif (isset($_POST['apply_search_engines_order']) && isset($_POST['search_engines_order'])) {
         $order = json_decode($_POST['search_engines_order'], true);
         if (is_array($order)) {
@@ -426,38 +346,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Save General Settings
     elseif (isset($_POST['save_general_settings'])) {
-        // Handle favorites_only
         $_SESSION['favorites_only'] = !empty($_POST['favorites_only']);
 
-        // Handle color_scheme
         $allowed = ['auto', 'light', 'dark'];
         $scheme = in_array($_POST['color_scheme'], $allowed) ? $_POST['color_scheme'] : 'auto';
         $_SESSION['color_scheme'] = $scheme;
 
-        saveJsonData(
-            dataPath('general_settings.json'),
-            [
-                'favorites_only' => !empty($_SESSION['favorites_only']),
-                'color_scheme' => $_SESSION['color_scheme']
-            ]
-        );
+        $settingsFile = dataPath('general_settings.json');
+        $settings = [];
+        if (file_exists($settingsFile)) {
+            $settings = json_decode(file_get_contents($settingsFile), true) ?: [];
+        }
 
-        header('Location: ' . $_SERVER['PHP_SELF']);
-        exit;
+        $settings['favorites_only'] = !empty($_SESSION['favorites_only']);
+        $settings['color_scheme'] = $_SESSION['color_scheme'];
+
+        saveJsonData($settingsFile, $settings);
     }
+
+    header('Location: ' . $_SERVER['PHP_SELF']);
+    exit;
 }
 
-/**
- * Prepare data for display
- */
-// Sort bookmarks alphabetically
 usort($_SESSION['bookmarks'], function($a, $b) {
     return strcasecmp($a['name'], $b['name']);
 });
 
-// Extract and sort categories
 $categories = [];
 foreach ($_SESSION['bookmarks'] as $bookmark) {
     $bookmarkCategories = explode(',', $bookmark['category']);
@@ -470,7 +385,6 @@ foreach ($_SESSION['bookmarks'] as $bookmark) {
 }
 sort($categories);
 
-// Move Favorites to the beginning if it exists
 $favoritesExist = false;
 foreach ($_SESSION['bookmarks'] as $bookmark) {
     $bookmarkCategories = array_map('trim', explode(',', $bookmark['category']));
@@ -484,7 +398,6 @@ if ($favoritesExist) {
     array_unshift($categories, 'Favorites');
 }
 
-// Get current search URL
 $currentSearchURL = "";
 foreach ($_SESSION['search_engines'] as $engine) {
     if ($engine['name'] === $_SESSION['default_search_engine']) {
