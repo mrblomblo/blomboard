@@ -7,3 +7,7 @@ A simple startpage for your browser.
 `$ sudo chown http:http data`
 
 `$ sudo chown http:http data/*`
+
+**CURRENT ISSUES:**
+- AI thing don't work
+- Color scheme dropdown always gets set to auto after reloading the page
