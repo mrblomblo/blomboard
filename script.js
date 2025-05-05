@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!query.trim()) return [];
         
         query = query.toLowerCase();
-        const separators = /[\/\.,:\s]+/;
+        const separators = /[\/\.,:\s\-]+/
         
         return bookmarks
             .map((b, idx) => ({...b, _idx: idx}))
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         const query = searchInput.value.trim().toLowerCase();
-        const separators = /[\/\.,:\s]+/;
+        const separators = /[\/\.,:\s\-]+/
         
         suggestionsBox.innerHTML = suggestions.map((b, i) => {
             const highlightedTitle = highlightMatch(b.name, query, separators);
