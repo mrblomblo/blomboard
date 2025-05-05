@@ -173,7 +173,9 @@ if (file_exists($generalSettingsFile)) {
     $settings = json_decode(file_get_contents($generalSettingsFile), true);
     $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
     $_SESSION['enable_bookmarks'] = !empty($settings['enable_bookmarks']);
-    $_SESSION['color_scheme'] = !empty($settings['color_scheme']);
+    if (isset($settings['color_scheme']) && !isset($_SESSION['color_scheme'])) {
+        $_SESSION['color_scheme'] = $settings['color_scheme'];
+    }
     $_SESSION['enable_ai'] = !empty($settings['enable_ai']);
 }
 
