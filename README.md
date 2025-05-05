@@ -10,4 +10,3 @@ A simple startpage for your browser.
 
 **CURRENT ISSUES:**
 - AI thing don't work
-- Demo mode don't work properly
