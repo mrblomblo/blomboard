@@ -477,3 +477,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 })();
+
+document.querySelectorAll('.form').forEach(form => {
+    form.addEventListener('submit', function() {
+      localStorage.setItem('scrollPosition', window.scrollY);
+    });
+  });
+  
+  window.addEventListener('load', function() {
+    const scrollY = localStorage.getItem('scrollPosition');
+    if (scrollY !== null) {
+      setTimeout(() => {
+        window.scrollTo(0, parseInt(scrollY, 10));
+        localStorage.removeItem('scrollPosition');
+      }, 100); // Adjust delay as needed
+    }
+  });
