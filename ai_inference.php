@@ -169,6 +169,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_SESSION['provider']);
         unset($_SESSION['model']);
         unset($_SESSION['base_url']);
+        if (defined('DEMO_MODE') && DEMO_MODE) {
+            unset($_SESSION['general_settings']);
+        }
     }
 
     header("Location: " . $_SERVER['PHP_SELF']);
@@ -176,6 +179,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 function getSettings() {
+    if (defined('DEMO_MODE') && DEMO_MODE) {
+        return $_SESSION['general_settings'] ?? [];
+    }
     $file = 'data/general_settings.json';
     if (file_exists($file)) {
         return json_decode(file_get_contents($file), true);
@@ -184,6 +190,10 @@ function getSettings() {
 }
 
 function saveSettings($settings) {
+    if (defined('DEMO_MODE') && DEMO_MODE) {
+        $_SESSION['general_settings'] = $settings;
+        return;
+    }
     $file = 'data/general_settings.json';
     file_put_contents($file, json_encode($settings, JSON_PRETTY_PRINT));
 }

@@ -5,15 +5,58 @@ define('DEMO_MODE', false); // Set to true to enable demo mode. DISABLE FOR PROD
 define('DATA_DIR', __DIR__ . '/data/');
 define('UPLOAD_DIR', __DIR__ . '/uploads/');
 
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+if (!isset($_SESSION['bookmarks'])) {
+    $bookmarksFile = DEMO_MODE ? dataPath('demo_bookmarks.json') : dataPath('bookmarks.json');
+    if (file_exists($bookmarksFile)) {
+        $_SESSION['bookmarks'] = json_decode(file_get_contents($bookmarksFile), true) ?: [];
+        foreach ($_SESSION['bookmarks'] as &$bookmark) {
+            if (!isset($bookmark['image'])) {
+                $domain = parse_url($bookmark['url'], PHP_URL_HOST);
+                $bookmark['image'] = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
+            }
+        }
+        unset($bookmark);
+    } else {
+        $_SESSION['bookmarks'] = [];
+    }
+}
+
+if (!isset($_SESSION['search_engines'])) {
+    $searchEnginesFile = DEMO_MODE ? dataPath('demo_search_engines.json') : dataPath('search_engines.json');
+    if (file_exists($searchEnginesFile)) {
+        $_SESSION['search_engines'] = json_decode(file_get_contents($searchEnginesFile), true) ?? [];
+    } else {
+        $_SESSION['search_engines'] = [];
+    }
+}
+
+if (
+    !isset($_SESSION['favorites_only']) ||
+    !isset($_SESSION['enable_bookmarks']) ||
+    !isset($_SESSION['enable_ai']) ||
+    !isset($_SESSION['color_scheme'])
+) {
+    $generalSettingsFile = DEMO_MODE ? dataPath('demo_general_settings.json') : dataPath('general_settings.json');
+    if (file_exists($generalSettingsFile)) {
+        $settings = json_decode(file_get_contents($generalSettingsFile), true);
+        $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
+        $_SESSION['enable_bookmarks'] = !empty($settings['enable_bookmarks']);
+        $_SESSION['enable_ai'] = !empty($settings['enable_ai']);
+        if (isset($settings['color_scheme'])) {
+            $_SESSION['color_scheme'] = $settings['color_scheme'];
+        }
+    }
+}
+
 $_SESSION['bookmarks'] = $_SESSION['bookmarks'] ?? [];
 $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
 $_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? false;
 $_SESSION['color_scheme'] = $_SESSION['color_scheme'] ?? 'auto';
 $_SESSION['enable_ai'] = $_SESSION['enable_ai'] ?? false;
 $_SESSION['enable_bookmarks'] = $_SESSION['enable_bookmarks'] ?? false;
-
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
 
 function dataPath($filename) {
     return DATA_DIR . $filename;
@@ -168,47 +211,7 @@ function cleanupUploads() {
     }
 }
 
-$generalSettingsFile = getAppropriateFile('general_settings.json', 'demo_general_settings.json');
-if (file_exists($generalSettingsFile)) {
-    $settings = json_decode(file_get_contents($generalSettingsFile), true);
-    $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
-    $_SESSION['enable_bookmarks'] = !empty($settings['enable_bookmarks']);
-    if (isset($settings['color_scheme']) && !isset($_SESSION['color_scheme'])) {
-        $_SESSION['color_scheme'] = $settings['color_scheme'];
-    }
-    $_SESSION['enable_ai'] = !empty($settings['enable_ai']);
-}
-
-if (empty($_SESSION['bookmarks'])) {
-    $bookmarksFile = getAppropriateFile('bookmarks.json', 'demo_bookmarks.json');
-    
-    if (file_exists($bookmarksFile)) {
-        $_SESSION['bookmarks'] = json_decode(file_get_contents($bookmarksFile), true) ?: [];
-        foreach ($_SESSION['bookmarks'] as &$bookmark) {
-            if (!isset($bookmark['image'])) {
-                $domain = parse_url($bookmark['url'], PHP_URL_HOST);
-                $bookmark['image'] = 'https://icons.duckduckgo.com/ip3/' . urlencode($domain) . '.ico';
-            }
-        }
-        unset($bookmark);
-    } else {
-        $_SESSION['bookmarks'] = [];
-        saveJsonData(dataPath('bookmarks.json'), $_SESSION['bookmarks']);
-        cleanupUploads();
-    }
-}
-
-if (empty($_SESSION['search_engines'])) {
-    $searchEnginesFile = getAppropriateFile('search_engines.json', 'demo_search_engines.json');
-    
-    if (file_exists($searchEnginesFile)) {
-        $_SESSION['search_engines'] = json_decode(file_get_contents($searchEnginesFile), true) ?? [];
-    } else {
-        $_SESSION['search_engines'] = [];
-        saveJsonData(dataPath('search_engines.json'), $_SESSION['search_engines']);
-    }
-}
-
+// Only load demo files if session variable is not set at all
 if (!isset($_SESSION['default_search_engine']) && !empty($_SESSION['search_engines'])) {
     $_SESSION['default_search_engine'] = $_SESSION['search_engines'][0]['name'];
 }
@@ -360,19 +363,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $scheme = in_array($_POST['color_scheme'], $allowed) ? $_POST['color_scheme'] : 'auto';
         $_SESSION['color_scheme'] = $scheme;
 
-        $settingsFile = dataPath('general_settings.json');
-        $settings = [];
-        if (file_exists($settingsFile)) {
-            $settings = json_decode(file_get_contents($settingsFile), true) ?: [];
+        if (!DEMO_MODE) {
+            $settingsFile = dataPath('general_settings.json');
+            $settings = [];
+            if (file_exists($settingsFile)) {
+                $settings = json_decode(file_get_contents($settingsFile), true) ?: [];
+            }
+
+            $settings['favorites_only'] = !empty($_SESSION['favorites_only']);
+            $settings['enable_bookmarks'] = !empty($_SESSION['enable_bookmarks']);
+            $settings['enable_ai'] = !empty($_SESSION['enable_ai']);
+
+            $settings['color_scheme'] = $_SESSION['color_scheme'];
+
+            saveJsonData($settingsFile, $settings);
         }
-
-        $settings['favorites_only'] = !empty($_SESSION['favorites_only']);
-        $settings['enable_bookmarks'] = !empty($_SESSION['enable_bookmarks']);
-        $settings['enable_ai'] = !empty($_SESSION['enable_ai']);
-
-        $settings['color_scheme'] = $_SESSION['color_scheme'];
-
-        saveJsonData($settingsFile, $settings);
     }
 
     header('Location: ' . $_SERVER['PHP_SELF']);
