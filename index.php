@@ -458,8 +458,9 @@ foreach ($_SESSION['search_engines'] as $engine) {
         </div>
         
         <div class="inner-container">
-            <form action="" method="GET" id="searchForm" class="search-form" onsubmit="return handleSearchSubmit(event);">
+            <form action="" method="GET" id="searchForm" class="form search-form" onsubmit="return handleSearchSubmit(event);">
             <input type="text" name="q" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" autofocus>
+            <input type="hidden" name="scrollPosition" class="scrollPosition">
 
                 <div class="search-button-group">
                     <button type="submit" class="search-button">Search</button>
@@ -504,8 +505,9 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                         </a>
                                         
                                         <div class="bookmark-actions">
-                                            <form method="post" style="display:inline;">
+                                            <form method="post" class="form" style="display:inline;">
                                                 <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
+                                                <input type="hidden" name="scrollPosition" class="scrollPosition">
                                                 <button type="submit" name="favorite_bookmark" class="favorite-bookmark"
                                                     title="<?php echo in_array('Favorites', $bookmarkCategories) ? 'Remove from Favorites' : 'Add to Favorites'; ?>"
                                                     style="<?php if (in_array('Favorites', $bookmarkCategories)) echo 'color:var(--yellow);'; ?>">
@@ -523,8 +525,9 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                                         ✏️
                                                 </button>
 
-                                                <form method="post" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this bookmark?');">
+                                                <form method="post" class="form" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this bookmark?');">
                                                     <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
+                                                    <input type="hidden" name="scrollPosition" class="scrollPosition">
                                                     <button type="submit" name="delete_bookmark" class="delete-bookmark" title="Delete bookmark">×</button>
                                                 </form>
                                             </div>
@@ -547,8 +550,9 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <button class="modal-close" onclick="closeEditBookmarkModal()">×</button>
                 </div>
 
-                <form method="post" action="" enctype="multipart/form-data">
+                <form method="post" class="form" action="" enctype="multipart/form-data">
                     <input type="hidden" id="edit_bookmark_index" name="bookmark_index">
+                    <input type="hidden" name="scrollPosition" class="scrollPosition">
 
                     <div class="form-group">
                         <label for="edit_bookmark_name">Name:</label>
@@ -603,8 +607,9 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <button class="modal-close" onclick="closeEditSearchEngineModal()">×</button>
                 </div>
 
-                <form method="post" action="">
+                <form method="post" class="form" action="">
                     <input type="hidden" id="edit_search_engine_index" name="search_engine_index">
+                    <input type="hidden" name="scrollPosition" class="scrollPosition">
 
                     <div class="form-group">
                         <label for="edit_search_engine_name">Name:</label>
@@ -633,7 +638,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <div class="form-section">
                         <h3>Add Bookmark</h3>
 
-                        <form method="post" action="">
+                        <form method="post" class="form" action="">
                             <div class="form-group">
                                 <label for="bookmark_name">Name:</label>
                                 <input type="text" id="bookmark_name" name="bookmark_name" required>
@@ -662,7 +667,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <div class="form-section">
                         <h3>Add Search Engine</h3>
 
-                        <form method="post" action="">
+                        <form method="post" class="form" action="">
                             <div class="form-group">
                                 <label for="search_engine_name">Name:</label>
                                 <input type="text" id="search_engine_name" name="search_engine_name" required>
@@ -680,7 +685,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                 <div class="form-section">
                     <h3>Manage Search Engines</h3>
-                    <form method="post" id="searchEnginesForm">
+                    <form method="post" class="form" id="searchEnginesForm">
                         <input type="hidden" name="search_engines_order" id="search_engines_order" value="">
                         <div class="search-engines-list" id="searchEnginesList">
                             <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
@@ -733,7 +738,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                 <div class="form-section">
                     <h3>General Settings</h3>
-                    <form method="post" id="generalSettingsForm">
+                    <form method="post" class="form" id="generalSettingsForm">
                         <label>
                             <input type="checkbox" name="enable_bookmarks" id="enable_bookmarks" class="button-toggle"
                                 <?php if (!empty($_SESSION['enable_bookmarks'])) echo 'checked'; ?>>
