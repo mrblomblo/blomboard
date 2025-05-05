@@ -1,4 +1,6 @@
 {
-    "favorites_only":false,
-    "color_scheme":"auto"
+    "favorites_only": true,
+    "enable_bookmarks": true,
+    "enable_ai": true,
+    "color_scheme": "dark"
 }
