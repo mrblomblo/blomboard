@@ -36,7 +36,6 @@ if (!isset($_SESSION['search_engines'])) {
 if (
     !isset($_SESSION['favorites_only']) ||
     !isset($_SESSION['enable_bookmarks']) ||
-    !isset($_SESSION['enable_ai']) ||
     !isset($_SESSION['color_scheme'])
 ) {
     $generalSettingsFile = DEMO_MODE ? dataPath('demo_general_settings.json') : dataPath('general_settings.json');
@@ -44,7 +43,6 @@ if (
         $settings = json_decode(file_get_contents($generalSettingsFile), true);
         $_SESSION['favorites_only'] = !empty($settings['favorites_only']);
         $_SESSION['enable_bookmarks'] = !empty($settings['enable_bookmarks']);
-        $_SESSION['enable_ai'] = !empty($settings['enable_ai']);
         if (isset($settings['color_scheme'])) {
             $_SESSION['color_scheme'] = $settings['color_scheme'];
         }
@@ -55,7 +53,6 @@ $_SESSION['bookmarks'] = $_SESSION['bookmarks'] ?? [];
 $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
 $_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? false;
 $_SESSION['color_scheme'] = $_SESSION['color_scheme'] ?? 'auto';
-$_SESSION['enable_ai'] = $_SESSION['enable_ai'] ?? false;
 $_SESSION['enable_bookmarks'] = $_SESSION['enable_bookmarks'] ?? false;
 
 function dataPath($filename) {
@@ -356,8 +353,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (isset($_POST['save_general_settings'])) {
         $_SESSION['favorites_only'] = !empty($_POST['favorites_only']);
         $_SESSION['enable_bookmarks'] = !empty($_POST['enable_bookmarks']);
-        $_SESSION['enable_ai'] = !empty($_POST['enable_ai']);
-
 
         $allowed = ['auto', 'light', 'dark'];
         $scheme = in_array($_POST['color_scheme'], $allowed) ? $_POST['color_scheme'] : 'auto';
@@ -372,7 +367,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $settings['favorites_only'] = !empty($_SESSION['favorites_only']);
             $settings['enable_bookmarks'] = !empty($_SESSION['enable_bookmarks']);
-            $settings['enable_ai'] = !empty($_SESSION['enable_ai']);
 
             $settings['color_scheme'] = $_SESSION['color_scheme'];
 
@@ -432,12 +426,9 @@ foreach ($_SESSION['search_engines'] as $engine) {
     <?php else: ?>
         <title>New Tab (Demo)</title>
     <?php endif; ?>
-    <!--link rel="icon" href="favicon.ico" type="image/x-icon"-->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link id="dynamic-favicon" rel="icon" href="">
     <link rel="stylesheet" href="styles.css">
-    <?php if ($_SESSION['enable_ai']): ?>
-        <link rel="stylesheet" href="ai_inference.css">
-    <?php endif; ?>
     <script src="initial.js"></script>
     <script>
         const currentSearchURL = "<?php echo $currentSearchURL; ?>";
@@ -452,7 +443,6 @@ foreach ($_SESSION['search_engines'] as $engine) {
         const originalGeneralSettings = {
             favorites_only: <?php echo !empty($_SESSION['favorites_only']) ? 'true' : 'false'; ?>,
             enable_bookmarks: <?php echo !empty($_SESSION['enable_bookmarks']) ? 'true' : 'false'; ?>,
-            enable_ai: <?php echo !empty($_SESSION['enable_ai']) ? 'true' : 'false'; ?>,
             color_scheme: "<?php echo addslashes($_SESSION['color_scheme']); ?>"
         };
     </script>
@@ -491,11 +481,13 @@ foreach ($_SESSION['search_engines'] as $engine) {
         
         <?php if (!empty($_SESSION['bookmarks']) && $_SESSION['enable_bookmarks']): ?>
             <div class="inner-container secondary-inner-container">
-                <h2 class="bookmarks-title">Bookmarks</h2>
+                <h2 class="container-title">Bookmarks</h2>
+
                 <?php foreach ($categories as $category): ?>
                     <?php if (!empty($_SESSION['favorites_only']) && $category !== 'Favorites') continue; ?>
-                    <div class="category">
+                    <div class="inner-inner-container">
                         <h2 class="category-title"><?php echo htmlspecialchars($category); ?></h2>
+
                         <div class="bookmarks-grid">
                             <?php foreach ($_SESSION['bookmarks'] as $index => $bookmark): ?>
                                 <?php 
@@ -503,12 +495,14 @@ foreach ($_SESSION['search_engines'] as $engine) {
                                 if (in_array($category, $bookmarkCategories)):
                                     if (!empty($_SESSION['favorites_only']) && !in_array('Favorites', $bookmarkCategories)) continue;
                                 ?>
+
                                     <div class="bookmark-item">
                                         <a href="<?php echo htmlspecialchars($bookmark['url']); ?>" class="bookmark-link">
                                             <img src="<?php echo $bookmark['image']; ?>" class="bookmark-image">
                                             <hr class="bookmark-item-rule">
                                             <p><?php echo htmlspecialchars($bookmark['name']); ?></p>
                                         </a>
+                                        
                                         <div class="bookmark-actions">
                                             <form method="post" style="display:inline;">
                                                 <input type="hidden" name="bookmark_index" value="<?php echo $index; ?>">
@@ -544,183 +538,6 @@ foreach ($_SESSION['search_engines'] as $engine) {
             </div>
         <?php endif; ?>
 
-        <?php if ($_SESSION['enable_ai']): ?>
-            <div class="ai-container inner-container secondary-inner-container">
-                <h1>Multi-Provider AI Chat Interface</h1>
-
-                <div class="config-form">
-                    <h2>API Configuration</h2>
-
-                    <?php
-                        require 'ai_inference.php';
-                        
-                        $settings = getSettings();
-                        $selectedModels = [
-                            'openai' => $settings['selected_openai_model'] ?? '',
-                            'ollama' => $settings['selected_ollama_model'] ?? '',
-                            'gemini' => $settings['selected_gemini_model'] ?? '',
-                            'anthropic' => $settings['selected_anthropic_model'] ?? '',
-                        ];
-                    ?>
-                    <script>
-                        const selectedModels = <?= json_encode($selectedModels) ?>;
-
-                        const providerCredentials = {
-                            openai: {
-                                apiKey: '<?= isset($settings['openai_api_key']) ? h($settings['openai_api_key']) : '' ?>',
-                                baseUrl: ''
-                            },
-                            ollama: {
-                                apiKey: '',
-                                baseUrl: '<?= isset($settings['ollama_base_url']) ? h($settings['ollama_base_url']) : 'http://localhost:11434' ?>'
-                            },
-                            gemini: {
-                                apiKey: '<?= isset($settings['gemini_api_key']) ? h($settings['gemini_api_key']) : '' ?>',
-                                baseUrl: ''
-                            },
-                            anthropic: {
-                                apiKey: '<?= isset($settings['anthropic_api_key']) ? h($settings['anthropic_api_key']) : '' ?>',
-                                baseUrl: ''
-                            }
-                        };
-                    </script>
-                    <script src="ai_inference.js"></script>
-
-                    <?php if (!empty($_SESSION['provider'])): ?>
-                        <div class="config-status">
-                            <strong>Current Configuration:</strong><br>
-                            Provider: <?= h($_SESSION['provider']) ?><br>
-                            Model: <?= h($_SESSION['model']) ?><br>
-                            <?php if ($_SESSION['provider'] === 'ollama' && !empty($_SESSION['base_url'])): ?>
-                                Base URL: <?= h($_SESSION['base_url']) ?><br>
-                            <?php endif; ?>
-                            <?php if ($_SESSION['provider'] !== 'ollama'): ?>
-                                API Key: <?= substr($_SESSION['api_key'], 0, 5) . '...' ?><br>
-                            <?php endif; ?>
-                        </div>
-                        <form method="post" action="" class="button-group">
-                            <button type="submit" name="reset_config">Update Configuration</button>
-                        </form>
-                    <?php else: ?>
-                        <form method="post" action="">
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label for="provider">Select Provider:</label>
-                                    <select id="provider" name="provider" onchange="updateFormFields()">
-                                        <?php foreach ($providers as $key => $provider_data): ?>
-                                            <option value="<?= h($key) ?>" <?= ($provider === $key) ? 'selected' : '' ?>><?= h($provider_data['name']) ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="model">Select Model:</label>
-                                    <select id="model" name="model" disabled>
-                                        <option value="">Please enter API key or URL first</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group" id="api_key_group">
-                                    <label for="api_key">API Key:</label>
-                                    <input type="text" id="api_key" name="api_key" placeholder="Enter your API key..." value="" oninput="checkModelAvailability()">
-                                </div>
-
-                                <div class="form-group" id="base_url_group" style="display: none;">
-                                    <label for="base_url">Base URL:</label>
-                                    <input type="text" id="base_url" name="base_url" placeholder="http://localhost:11434" value="<?= isset($settings['ollama_base_url']) ? h($settings['ollama_base_url']) : 'http://localhost:11434' ?>" oninput="checkModelAvailability()">
-                                </div>
-                            </div>
-
-                            <button type="submit" name="submit_config" id="submit_config" disabled>Save Configuration</button>
-                        </form>
-
-                        <div id="anthropic-instructions" class="ai-instructions">
-                            <h3>Anthropic Setup Instructions</h3>
-                            <p>
-                                To use Anthropic, you need to <a href="https://console.anthropic.com/settings/keys" target="_blank">create an API key</a>
-                            </p>
-                        </div>
-
-                        <div id="openai-instructions" class="ai-instructions">
-                            <h3>OpenAI Setup Instructions</h3>
-                            <p>
-                                To use OpenAI, you need to <a href="https://platform.openai.com/api-keys" target="_blank">create an API key</a>
-                            </p>
-                        </div>
-
-                        <div id="gemini-instructions" class="ai-instructions">
-                            <h3>Google Gemini Setup Instructions</h3>
-                            <p>
-                                To use Google Gemini, you need to <a href="https://aistudio.google.com/app/apikey" target="_blank">create an API key</a>
-                            </p>
-                        </div>
-
-                        <div id="ollama-instructions" class="ai-instructions">
-                            <h3>Ollama Setup Instructions</h3>
-                            <p>To use Ollama, you need to run the server on your local machine:</p>
-
-                            <ol>
-                                <li>
-                                    <p>Open a terminal on your computer and run:</p>
-                                    <div style="position: relative;">
-                                        <code id="ollama-command">ollama serve</code>
-                                        <button class="copy-btn" onclick="copyToClipboard('ollama-command')">Copy</button>
-                                    </div>
-                                </li>
-                                <li>
-                                    <p>Keep the terminal open while using this interface</p>
-                                </li>
-                                <li>
-                                    <p>Verify your connection:</p>
-                                    <button onclick="checkOllamaStatus()" class="secondary">Check Server Status</button>
-                                    <div class="status-check">
-                                        <span id="ollama-status-indicator" class="status-indicator status-unknown"></span>
-                                        <span id="ollama-status-text">Status: Unknown</span>
-                                    </div>
-                                </li>
-                            </ol>
-
-                            <p><strong>Note:</strong> You need to have <a href="https://ollama.ai" target="_blank">Ollama installed</a> on your computer.</p>
-                        </div>
-                    <?php endif; ?>
-                </div>
-                                        
-                <?php if (!empty($error_message)): ?>
-                    <div class="error"><?= h($error_message) ?></div>
-                <?php endif; ?>
-                
-                <!-- Chat Interface (only show if provider is configured) -->
-                <?php if (!empty($_SESSION['provider'])): ?>
-                    <div class="chat-form">
-                        <h2>Chat</h2>
-                        <form method="post" action="">
-                            <textarea id="user_message" name="user_message" placeholder="Type your message here..." required></textarea>
-                            <button type="submit" name="submit_message">Send Message</button>
-                        </form>
-                    </div>
-
-                    <!-- Chat History -->
-                    <?php if (!empty($_SESSION['chat_history'])): ?>
-                        <div class="chat-history">
-                            <h2>Conversation History</h2>
-                            <?php foreach (array_reverse($_SESSION['chat_history']) as $message): ?>
-                                <div class="message <?= $message['role'] === 'user' ? 'user-message' : 'ai-message' ?>">
-                                    <div class="message-header"><?= $message['role'] === 'user' ? 'You:' : ucfirst($provider) . ':' ?></div>
-                                    <div class="message-content"><?= $Parsedown->text($message['content']) ?></div>
-                                </div>
-                            <?php endforeach; ?>
-                            
-                            <div class="actions">
-                                <form method="post" action="">
-                                    <button type="submit" name="clear_history">Clear Conversation</button>
-                                </form>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-                <?php endif; ?>
-            </div>
-        <?php endif; ?>
-        
         <div id="settingsToggle" class="settings-toggle" onclick="toggleSettings()">⚙️</div>
         
         <div id="editBookmarkModal" class="edit-modal">
@@ -927,12 +744,6 @@ foreach ($_SESSION['search_engines'] as $engine) {
                             <input type="checkbox" name="favorites_only" id="favorites_only" class="button-toggle"
                                 <?php if (!empty($_SESSION['favorites_only'])) echo 'checked'; ?>>
                             Show only favorite bookmarks
-                        </label>
-
-                        <label>
-                            <input type="checkbox" name="enable_ai" id="enable_ai" class="button-toggle"
-                                <?php if (!empty($_SESSION['enable_ai'])) echo 'checked'; ?>>
-                            Enable AI-related features
                         </label>
 
                         <label for="color_scheme" style="margin-top:1em;">Color Scheme:</label>

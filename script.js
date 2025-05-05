@@ -1,6 +1,3 @@
-/**
- * Clock & Date functionality
- */
 function updateClock() {
     document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { 
         hour: '2-digit', 
@@ -16,15 +13,11 @@ function updateDate() {
     document.getElementById('date').textContent = new Date().toLocaleDateString(undefined, options);
 }
 
-// Initialize and set intervals
 updateClock();
 updateDate();
 setInterval(updateClock, 1000);
 setInterval(updateDate, 3600000); // Update date every hour
 
-/**
- * Search functionality
- */
 document.getElementById('searchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const searchInput = document.querySelector('.search-input').value.trim();
@@ -102,9 +95,6 @@ function updateSearchEngine() {
     document.getElementById('searchForm').setAttribute('data-search-url', searchEngineUrl);
 }
 
-/**
- * Modal & UI controls
- */
 function closeModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
@@ -164,9 +154,6 @@ function updateSearchButtons() {
     dropdownBtn.classList.toggle('disabled', isEmpty);
 }
 
-/**
- * Keyboard controls
- */
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         const modals = [
@@ -189,9 +176,6 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-/**
- * Search engines ordering & drag and drop
- */
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.querySelector('input[name="q"]');
     const list = document.getElementById('searchEnginesList');
@@ -227,7 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
         placementButtons.style.display = changed ? 'block' : 'none';
     }
 
-    // Drag and drop functionality
     let draggedItem = null;
     let dragAllowed = false;
     
@@ -281,7 +264,6 @@ document.addEventListener('DOMContentLoaded', () => {
         checkOrderChanged();
     });
 
-    // General settings management
     function isGeneralSettingsDirty() {
         return (
             favoritesOnlyCheckbox.checked !== originalGeneralSettings.favorites_only ||
@@ -307,9 +289,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updateResetGeneralBtnVisibility();
 });
 
-/**
- * Bookmark suggestions
- */
 (function() {
     const searchInput = document.querySelector('.search-input');
     const suggestionsBox = document.getElementById('bookmarkSuggestions');
@@ -429,7 +408,6 @@ document.addEventListener('DOMContentLoaded', () => {
         suggestionsBox.style.maxHeight = '0';
     }
 
-    // Event listeners for the search input
     searchInput.addEventListener('input', (e) => {
         const val = e.target.value;
         if (val.length < 2) {
