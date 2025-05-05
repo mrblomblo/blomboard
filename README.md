@@ -10,3 +10,6 @@ A simple startpage for your browser.
 
 **CURRENT ISSUES:**
 - None that I am aware of
+
+**SUGGESTIONS:**
+- Make it so that if you arent focused on any form inputs, and if no popup/modal is showing, then if you start typing, it automatically brings you to the top of the page and focuses on the search input (should be a toggleable option in the settings)
