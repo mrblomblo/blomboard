@@ -86,7 +86,7 @@ function fetchModels() {
     if (provider !== 'ollama') formData.append('api_key', apiKey);
     if (provider === 'ollama') formData.append('base_url', baseUrl);
                     
-    fetch('?fetch_models=1', {
+    fetch('ai_inference.php?fetch_models=1', {
         method: 'POST',
         body: formData
     })
