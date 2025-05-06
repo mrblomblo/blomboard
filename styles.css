@@ -179,6 +179,12 @@ h1 {
     border-left: 1px solid var(--border);
     font-size: 1.25em;
     font-weight: bold;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.search-button:hover {
+    background-color: var(--surface1);
+    color: var(--text);
 }
 
 .search-button:disabled,
@@ -188,8 +194,15 @@ h1 {
 
 .search-button svg {
     background-color: color-mix(in srgb, var(--surface1) 70%, var(--surface2) 30%);
-    padding: 0.25em;
-    border-radius: 0.5em;
+    stroke: var(--text);
+    padding: 0.3em 0.4em;
+    border-radius: 0.65em;
+    transition: background-color 0.2s;
+}
+
+.search-button-group:has(.search-button:hover) .search-button svg {
+    background: var(--primary);
+    stroke: var(--dark-text);
 }
 
 .search-dropdown-toggle {

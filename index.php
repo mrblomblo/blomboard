@@ -465,7 +465,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 <div class="search-button-group">
                     <button type="submit" class="search-button">
                         <svg style="height:1em;" viewBox="0 0 12 13">
-                            <g stroke-width="2" stroke="var(--text)" fill="none">
+                            <g stroke-width="2" fill="none">
                                 <path d="M11.29 11.71l-4-4"/>
                                 <circle cx="5" cy="5" r="4"/>
                             </g>
