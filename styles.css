@@ -811,7 +811,8 @@ button:hover {
 .bookmark-suggestions-dropdown.show {
     opacity: 1;
     pointer-events: auto;
-    max-height: 500vh;
+    overflow: scroll;
+    max-height: 47.5vh;
     transform: scaleY(1);
 }
 

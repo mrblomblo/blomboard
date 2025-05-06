@@ -381,7 +381,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
         
         suggestionsBox.classList.add('show');
-        suggestionsBox.style.maxHeight = suggestionsBox.scrollHeight + 'px';
     }
 
     function positionSuggestionsBox() {
@@ -405,7 +404,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function hideSuggestions() {
         suggestionsBox.classList.remove('show');
         suggestionsBox.innerHTML = '';
-        suggestionsBox.style.maxHeight = '0';
     }
 
     searchInput.addEventListener('input', (e) => {
@@ -468,12 +466,6 @@ document.addEventListener('DOMContentLoaded', () => {
     suggestionsBox.addEventListener('mousedown', (e) => {
         if (e.button !== 0) {
             e.preventDefault();
-        }
-    });
-
-    suggestionsBox.addEventListener('transitionend', (e) => {
-        if (suggestionsBox.classList.contains('show') && e.propertyName === 'max-height') {
-            suggestionsBox.style.maxHeight = suggestionsBox.scrollHeight + 'px';
         }
     });
 })();
