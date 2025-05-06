@@ -9,7 +9,7 @@ A simple startpage for your browser.
 `$ sudo chown http:http data/*`
 
 **CURRENT ISSUES:**
-- None that I am aware of
+- When there are a lot of bookmarks in a category, the width of the whole site content becomes undesireably wide
 
 **SUGGESTIONS:**
 - Add the ability to manually sort bookmarks
