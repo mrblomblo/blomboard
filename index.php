@@ -721,14 +721,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         </div>
 
                         <div id="placementButtons">
-                            <button
-                                type="submit"
-                                name="apply_search_engines_order"
-                                class="apply-settings-btn"
-                                <?php if (DEMO_MODE): ?>
-                                    disabled
-                                    title="Changing order of search engines is disabled in demo mode"
-                                <?php endif; ?>>
+                            <button type="submit" name="apply_search_engines_order" class="apply-settings-btn">
                                 Apply
                             </button>
                             <button type="button" id="resetPlacementBtn" class="apply-settings-btn delete-engine-btn">Reset</button>
