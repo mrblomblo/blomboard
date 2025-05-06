@@ -189,7 +189,6 @@ h1 {
 
 .search-button:disabled,
 .search-button.disabled {
-    background-color: color-mix(in srgb, var(--surface2) 60%, var(--card) 40%) !important;
     cursor: not-allowed !important;
 }
 
@@ -198,7 +197,7 @@ h1 {
     stroke: var(--dark-text);
     padding: 0.3em 0.4em;
     border-radius: 0.65em;
-    transition: background-color 0.3s;
+    transition: background-color 0.2s;
 }
 
 .search-button-group:has(.search-button:hover) .search-button:not(:disabled) svg,
@@ -234,7 +233,7 @@ h1 {
     overflow: hidden;
     text-overflow: ellipsis;
     z-index: 1000;
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity 0.2s, transform 0.2s, background-color 0.2s;
 }
 
 .search-dropdown.show {
