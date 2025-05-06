@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-define('DEMO_MODE', true); // Set to true to enable demo mode. DISABLE FOR PRODUCTION USE.
+define('DEMO_MODE', false); // Set to true to enable demo mode. DISABLE FOR PRODUCTION USE.
 define('DATA_DIR', __DIR__ . '/data/');
 define('UPLOAD_DIR', __DIR__ . '/uploads/');
 
