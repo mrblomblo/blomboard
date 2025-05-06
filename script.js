@@ -341,7 +341,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!suggestions.length) {
             suggestionsBox.classList.remove('show');
             suggestionsBox.innerHTML = '';
-            suggestionsBox.style.maxHeight = '0';
             return;
         }
         
