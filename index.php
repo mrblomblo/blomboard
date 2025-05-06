@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-define('DEMO_MODE', false); // Set to true to enable demo mode. DISABLE FOR PRODUCTION USE.
+define('DEMO_MODE', true); // Set to true to enable demo mode. DISABLE FOR PRODUCTION USE.
 define('DATA_DIR', __DIR__ . '/data/');
 define('UPLOAD_DIR', __DIR__ . '/uploads/');
 
@@ -463,7 +463,14 @@ foreach ($_SESSION['search_engines'] as $engine) {
             <input type="hidden" name="scrollPosition" class="scrollPosition">
 
                 <div class="search-button-group">
-                    <button type="submit" class="search-button">Search</button>
+                    <button type="submit" class="search-button">
+                        <svg style="height:1em;" viewBox="0 0 12 13">
+                            <g stroke-width="2" stroke="var(--text)" fill="none">
+                                <path d="M11.29 11.71l-4-4"/>
+                                <circle cx="5" cy="5" r="4"/>
+                            </g>
+                        </svg>
+                    </button>
                     <button type="button" class="search-dropdown-toggle" onclick="toggleSearchDropdown()"></button>
                     <div id="searchDropdown" class="search-dropdown">
                         <?php foreach ($_SESSION['search_engines'] as $engine): ?>

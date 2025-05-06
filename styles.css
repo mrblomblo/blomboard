@@ -152,7 +152,7 @@ h1 {
 }
 
 .search-button-group {
-    width: 150px;
+    width: 100px;
     display: inline-flex;
     position: relative;
     background-color: var(--border);
@@ -169,11 +169,27 @@ h1 {
 }
 
 .search-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: inherit;
+    padding: 0;
+    background-color: var(--surface2);
     border-radius: 0;
     border-left: 1px solid var(--border);
     font-size: 1.25em;
     font-weight: bold;
+}
+
+.search-button:disabled,
+.search-button.disabled {
+    cursor: not-allowed !important;
+}
+
+.search-button svg {
+    background-color: color-mix(in srgb, var(--surface1) 70%, var(--surface2) 30%);
+    padding: 0.25em;
+    border-radius: 0.5em;
 }
 
 .search-dropdown-toggle {
@@ -194,13 +210,15 @@ h1 {
     transform-origin: top;
     position: absolute;
     top: 100%;
-    left: 0;
+    right: -1px;
     max-height: 50vh;
-    min-width: 120px;
+    min-width: 101px;
+    max-width: 200px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     background-color: var(--surface1);
     border-radius: 0 0 13px 13px;
-    width: 151px;
+    overflow: hidden;
+    text-overflow: ellipsis;
     z-index: 1000;
     transition: opacity 0.2s, transform 0.2s;
 }
@@ -238,8 +256,6 @@ h1 {
     border-width: 1px;
     border-style: solid;
     border-color: var(--border);
-    border-left-color: var(--primary);
-    border-right-color: var(--primary);
     transition: background-color 0.3s;
 }
 
@@ -252,14 +268,11 @@ h1 {
 }
 
 .search-dropdown-item:last-child {
-    border-bottom-color: var(--primary);
     border-bottom-left-radius: 13px;
     border-bottom-right-radius: 13px;
 }
 
-.search-button:disabled,
 .search-dropdown-toggle:disabled,
-.search-button.disabled,
 .search-dropdown-toggle.disabled {
     cursor: not-allowed !important;
     background-color: color-mix(in srgb, var(--primary) 60%, var(--card) 40%);
