@@ -194,17 +194,16 @@ h1 {
 }
 
 .search-button svg {
-    background-color: color-mix(in srgb, var(--surface1) 70%, var(--surface2) 30%);
-    stroke: var(--text);
+    background-color: var(--primary);
+    stroke: var(--dark-text);
     padding: 0.3em 0.4em;
     border-radius: 0.65em;
-    transition: background-color 0.2s;
+    transition: background-color 0.3s;
 }
 
 .search-button-group:has(.search-button:hover) .search-button:not(:disabled) svg,
 .search-button-group:has(.search-button:hover) .search-button:not(.disabled) svg {
-    background: var(--primary);
-    stroke: var(--dark-text);
+    background-color: var(--secondary);
 }
 
 .search-dropdown-toggle {
@@ -288,7 +287,9 @@ h1 {
 }
 
 .search-dropdown-toggle:disabled,
-.search-dropdown-toggle.disabled {
+.search-dropdown-toggle.disabled
+.search-button:disabled svg, 
+.search-button.disabled svg {
     cursor: not-allowed !important;
     background-color: color-mix(in srgb, var(--primary) 60%, var(--card) 40%);
     transition: background-color 0.2s;
