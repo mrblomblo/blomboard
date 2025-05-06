@@ -861,10 +861,6 @@ button:hover {
     border-bottom-color: var(--border);
 }
 
-.inner-container:has(.bookmark-suggestions-dropdown.show) .search-button {
-    border-left-color: var(--primary);
-}
-
 .bookmark-suggestion-favicon {
     min-width: 18px;
     height: 18px;
