@@ -1,17 +1,10 @@
-/**
- * Handle browser-specific favicon functionality
- */
 document.addEventListener('DOMContentLoaded', () => {
-    /**
-     * Sets the favicon to match the browser's native favicon for the new tab page
-     */
     function setNativeBrowserFavicon() {
         const faviconElement = document.getElementById('dynamic-favicon');
         const browserInfo = getBrowserInfo();
         
         let faviconUrl = "/startpage/favicon.ico"; // Default fallback
         
-        // Set browser-specific favicon URLs
         switch (browserInfo.name) {
             case 'Chrome':
             case 'Chromium':
@@ -36,11 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
             faviconElement.href = "/startpage/favicon.ico"; // Fallback on error
         }
     }
-    
-    /**
-     * Detects the current browser based on user agent
-     * @returns {Object} Object containing browser name and userAgent
-     */
+
     function getBrowserInfo() {
         const userAgent = navigator.userAgent.toLowerCase();
         let name = "Unknown";
@@ -62,6 +51,5 @@ document.addEventListener('DOMContentLoaded', () => {
         return { name, userAgent };
     }
     
-    // Initialize favicon when DOM is loaded
     setNativeBrowserFavicon();
 });
