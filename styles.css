@@ -183,12 +183,13 @@ h1 {
 }
 
 .search-button:hover {
-    background-color: var(--surface1);
+    background-color: var(--surface2);
     color: var(--text);
 }
 
 .search-button:disabled,
 .search-button.disabled {
+    background-color: color-mix(in srgb, var(--surface2) 60%, var(--card) 40%) !important;
     cursor: not-allowed !important;
 }
 
@@ -200,7 +201,8 @@ h1 {
     transition: background-color 0.2s;
 }
 
-.search-button-group:has(.search-button:hover) .search-button svg {
+.search-button-group:has(.search-button:hover) .search-button:not(:disabled) svg,
+.search-button-group:has(.search-button:hover) .search-button:not(.disabled) svg {
     background: var(--primary);
     stroke: var(--dark-text);
 }
