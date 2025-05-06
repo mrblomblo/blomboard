@@ -472,16 +472,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.querySelectorAll('.form').forEach(form => {
     form.addEventListener('submit', function() {
-      localStorage.setItem('scrollPosition', window.scrollY);
+        localStorage.setItem('scrollPosition', window.scrollY);
     });
-  });
+});
   
-  window.addEventListener('load', function() {
+window.addEventListener('load', function() {
     const scrollY = localStorage.getItem('scrollPosition');
     if (scrollY !== null) {
-      setTimeout(() => {
-        window.scrollTo(0, parseInt(scrollY, 10));
-        localStorage.removeItem('scrollPosition');
-      }, 100); // Adjust delay as needed
+        setTimeout(() => {
+            window.scrollTo(0, parseInt(scrollY, 10));
+            localStorage.removeItem('scrollPosition');
+        }, 100); // Adjust delay as needed
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    const activeEl = document.activeElement;
+    const searchInput = document.getElementById('searchInput');
+    
+    const isInputFocused = activeEl && (
+      activeEl.tagName === 'INPUT' ||
+      activeEl.tagName === 'TEXTAREA' ||
+      activeEl.isContentEditable
+    );
+  
+    const popupIDs = ['editBookmarkModal', 'editSearchEngineModal', 'backdrop', 'settingsPopup'];
+    const isPopupVisible = popupIDs.some(id => {
+      const el = document.getElementById(id);
+      return el && el.offsetParent !== null;
+    });
+  
+    if (!isInputFocused && !isPopupVisible) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (searchInput) {
+        searchInput.focus();
+      }
     }
   });

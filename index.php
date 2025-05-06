@@ -459,8 +459,8 @@ foreach ($_SESSION['search_engines'] as $engine) {
         
         <div class="inner-container">
             <form action="" method="GET" id="searchForm" class="form search-form" onsubmit="return handleSearchSubmit(event);">
-            <input type="text" name="q" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" autofocus>
-            <input type="hidden" name="scrollPosition" class="scrollPosition">
+                <input type="text" name="q" id="searchInput" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" autofocus>
+                <input type="hidden" name="scrollPosition" class="scrollPosition">
 
                 <div class="search-button-group">
                     <button type="submit" class="search-button">
