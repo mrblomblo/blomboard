@@ -29,7 +29,12 @@ if (!isset($_SESSION['search_engines'])) {
     if (file_exists($searchEnginesFile)) {
         $_SESSION['search_engines'] = json_decode(file_get_contents($searchEnginesFile), true) ?? [];
     } else {
-        $_SESSION['search_engines'] = [];
+        $_SESSION['search_engines'] = [
+            [
+                "name" => "DuckDuckGo",
+                "url" => "https://duckduckgo.com/?q="
+            ]
+        ];
     }
 }
 
