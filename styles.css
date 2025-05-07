@@ -319,7 +319,7 @@ h1 {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 0.5fr));
     gap: 15px;
-    max-width: calc(5 * 150px + 4 * 15px); /* 5 columns, 4 gaps */
+    max-width: calc(8 * 150px + 7 * 15px);
     margin: 0 auto;
   }
 
@@ -940,7 +940,6 @@ button:hover {
 
 @media (max-width: 1000px) {
     .container {
-        min-width: unset;
         width: 100%;
         padding: 10px;
     }
@@ -968,7 +967,7 @@ button:hover {
 
     .bookmarks-grid {
         grid-template-columns: repeat(auto-fill, minmax(100px, 0.5fr));
-        max-width: calc(5 * 100px + 2 * 5px); /* 3 columns, 2 gaps */
+        max-width: calc(5 * 100px + 4 * 5px);
         gap: 5px;
     }
 
