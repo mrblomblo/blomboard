@@ -317,9 +317,11 @@ h1 {
 
 .bookmarks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    grid-gap: 15px;
-}
+    grid-template-columns: repeat(auto-fill, minmax(200px, 0.5fr));
+    gap: 15px;
+    max-width: calc(5 * 150px + 4 * 15px); /* 5 columns, 4 gaps */
+    margin: 0 auto;
+  }
 
 .bookmark-item {
     background-color: var(--surface2);
@@ -939,14 +941,14 @@ button:hover {
 @media (max-width: 1000px) {
     .container {
         min-width: unset;
-        width: 100vw;
+        width: 100%;
         padding: 10px;
     }
 }
 
 @media (max-width: 768px) {
     .container {
-        padding: 5px;
+        padding: 0;
         border-radius: 23px;
     }
 
@@ -962,6 +964,12 @@ button:hover {
 
     .form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .bookmarks-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 0.5fr));
+        max-width: calc(5 * 100px + 2 * 5px); /* 3 columns, 2 gaps */
+        gap: 5px;
     }
 
     .bookmark-suggestions-dropdown {
