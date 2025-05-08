@@ -475,13 +475,18 @@ document.querySelectorAll('.form').forEach(form => {
     });
 });
   
-window.addEventListener('load', function() {
+document.addEventListener('DOMContentLoaded', function() {
     const scrollY = localStorage.getItem('scrollPosition');
     if (scrollY !== null) {
-        setTimeout(() => {
-            window.scrollTo(0, parseInt(scrollY, 10));
-            localStorage.removeItem('scrollPosition');
-        }, 100); // Adjust delay as needed
+        function tryScroll() {
+            if (document.body.scrollHeight > parseInt(scrollY, 10) + window.innerHeight) {
+                window.scrollTo(0, parseInt(scrollY, 10));
+                localStorage.removeItem('scrollPosition');
+            } else {
+                requestAnimationFrame(tryScroll);
+            }
+        }
+        tryScroll();
     }
 });
 
