@@ -343,22 +343,24 @@ document.addEventListener('DOMContentLoaded', () => {
             suggestionsBox.innerHTML = '';
             return;
         }
-        
+
         const query = searchInput.value.trim().toLowerCase();
-        const separators = /[\/\.,:\s\-]+/
-        
+        const separators = /[\/\.,:\s\-]+/;
+
         suggestionsBox.innerHTML = suggestions.map((b, i) => {
             const highlightedTitle = highlightMatch(b.name, query, separators);
             const urlNoProto = b.url.replace(/^[a-z]+:\/\//i, '').replace(/\/$/, '');
             const highlightedUrl = highlightMatch(urlNoProto, query, separators);
-    
+            const isFavorite = b.category && b.category.split(',').map(cat => cat.trim()).includes('Favorites');
+            const favoriteTitle = isFavorite ? 'Remove from Favorites' : 'Add to Favorites';
+            const favoriteIcon = isFavorite ? '★' : '☆';
+
             let categoryPopup = '';
             if (b.category) {
                 const categories = b.category.split(',').map(cat => cat.trim());
                 const matchingCategories = categories.filter(cat =>
                     cat.toLowerCase().split(separators).some(word => word.startsWith(query))
                 );
-                
                 if (matchingCategories.length) {
                     categoryPopup = `
                         <div class="category-popup">
@@ -367,21 +369,50 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 }
             }
-    
+
             return `
-                <a class="bookmark-suggestion-item${i === activeIndex ? ' active' : ''}" 
-                   data-idx="${b._idx}" href="${escapeHtml(b.url)}" tabindex="0">
-                    <img src="${b.image || ''}" class="bookmark-suggestion-favicon" alt="">
-                    <span class="bookmark-suggestion-title">${highlightedTitle}</span>
-                    <span class="bookmark-suggestion-url">${highlightedUrl}</span>
-                    ${categoryPopup}
-                </a>
+                <div class="bookmark-suggestion-item-wrapper">
+                    <a class="bookmark-suggestion-item${i === activeIndex ? ' active' : ''}" 
+                       data-idx="${b._idx}" href="${escapeHtml(b.url)}" tabindex="0">
+                        <span class="bookmark-suggestion-favicon-wrapper" style="position:relative;display:inline-block;">
+                            <img src="${b.image || ''}" class="bookmark-suggestion-favicon" alt="">
+                            <button type="button" class="favorite-bookmark-suggestion"
+                                data-idx="${b._idx}"
+                                title="${favoriteTitle}"
+                                style="position:absolute;top:0;left:0;width:100%;height:100%;background:none;border:none;font-size:1.2em;line-height:1;cursor:pointer;z-index:2;">
+                                ${favoriteIcon}
+                            </button>
+                        </span>
+                        <span class="bookmark-suggestion-title">${highlightedTitle}</span>
+                        <span class="bookmark-suggestion-url">${highlightedUrl}</span>
+                        ${categoryPopup}
+                    </a>
+                </div>
             `;
         }).join('');
-        
-        suggestionsBox.classList.add('show');
-    }
 
+        suggestionsBox.classList.add('show');
+
+        suggestionsBox.querySelectorAll('.favorite-bookmark-suggestion').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const idx = this.getAttribute('data-idx');
+                // Create and submit a form dynamically
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.style.display = 'none';
+                form.innerHTML = `
+                    <input type="hidden" name="bookmark_index" value="${idx}">
+                    <input type="hidden" name="favorite_bookmark" value="1">
+                    <input type="hidden" name="scrollPosition" value="${window.scrollY}">
+                `;
+                document.body.appendChild(form);
+                form.submit();
+            });
+        });
+    }
+    
     function positionSuggestionsBox() {
         const rect = searchInput.getBoundingClientRect();
         suggestionsBox.style.position = 'absolute';

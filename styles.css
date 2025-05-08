@@ -833,29 +833,69 @@ button:hover {
     transition: background-color 0.2s, border-color 0.3s;
 }
 
+.favorite-bookmark-suggestion {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 21px;
+    height: 21px;
+    border-radius: 3px;
+    color: var(--yellow);
+    font-size: 1.2em;
+    cursor: pointer;
+    line-height: 1;
+    z-index: 1001;
+    pointer-events: auto;
+    padding: 0;
+    opacity: 0;
+    background-color: color-mix(in srgb, var(--primary) 30%, var(--surface1) 70%);
+    transition: opacity 0.2s;;
+}
+
+.favorite-bookmark-suggestion:hover {
+    background-color: color-mix(in srgb, var(--primary) 30%, var(--surface1) 70%);
+    opacity: 1;
+}
+
+.bookmark-suggestion-item-wrapper:has(.favorite-bookmark-suggestion:hover) .bookmark-suggestion-favicon {
+    opacity: 0;
+}
+
+.favorite-form {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    margin: 0; padding: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+}
+
 .inner-container:has(.search-form input[type="text"]:focus) .bookmark-suggestion-item {
     border-left-color: var(--primary);
     border-right-color: var(--primary);
 }
 
-.inner-container:has(.search-form input[type="text"]:focus) .bookmark-suggestion-item:last-child {
+.inner-container:has(.search-form input[type="text"]:focus) .bookmark-suggestion-item-wrapper:last-child .bookmark-suggestion-item {
     border-bottom-color: var(--primary);
 }
 
-.bookmark-suggestion-item:first-child {
+.bookmark-suggestion-item-wrapper:first-child .bookmark-suggestion-item {
     border-top: 0px;
 }
 
-.bookmark-suggestion-item:not(:last-child) {
+.bookmark-suggestion-item-wrapper:not(:last-child) .bookmark-suggestion-item {
     border-bottom: 0px;
 }
 
-.bookmark-suggestion-item:last-child {
+.bookmark-suggestion-item-wrapper:last-child .bookmark-suggestion-item {
     border-bottom-left-radius: 13px;
     border-bottom-right-radius: 13px;
 }
 
-.bookmark-suggestion-item:hover, .bookmark-suggestion-item.active {
+.bookmark-suggestion-item-wrapper:hover, .bookmark-suggestion-item-wrapper.active {
     background: var(--surface2);
 }
 
@@ -871,6 +911,8 @@ button:hover {
     padding: 1.5px;
     object-fit: contain;
     background: var(--light-text);
+    opacity: 1;
+    transition: opacity 0.2s;
 }
 
 .bookmark-suggestion-title {
@@ -892,13 +934,13 @@ button:hover {
 .category-popup {
     display: block;
     position: absolute;
-    left: 1em;
-    bottom: 100%;
+    left: 48px;
+    bottom: 1px;
     background: var(--surface1);
     color: var(--text);
     padding: 6px 12px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 6px;
     font-size: 0.95em;
     white-space: nowrap;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
@@ -906,18 +948,18 @@ button:hover {
     margin-bottom: 0.25em;
     pointer-events: none;
     opacity: 0;
-    transform: translateY(50%);
+    transform: translateX(-50%);
     transition: opacity 0.2s, transform 0.1s;
 }
 
-.bookmark-suggestion-item:hover .category-popup,
-.bookmark-suggestion-item:focus .category-popup {
+.bookmark-suggestion-item-wrapper:hover .category-popup,
+.bookmark-suggestion-item-wrapper:focus .category-popup {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
     pointer-events: auto;
 }
 
-.bookmark-suggestion-item mark {
+.bookmark-suggestion-item-wrapper mark {
     background: color-mix(in srgb, var(--primary) 50%, var(--surface2) 50%);
     color: inherit;
     padding: 0;
