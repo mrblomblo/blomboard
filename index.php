@@ -753,7 +753,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         <label>
                             <input type="checkbox" name="favorites_only" id="favorites_only" class="button-toggle"
                                 <?php if (!empty($_SESSION['favorites_only'])) echo 'checked'; ?>>
-                            Show only favorite bookmarks
+                            Only display favorite bookmarks
                         </label>
 
                         <label for="color_scheme" style="margin-top:1em;">Color Scheme:</label>
