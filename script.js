@@ -398,7 +398,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.preventDefault();
                 e.stopPropagation();
                 const idx = this.getAttribute('data-idx');
-                // Create and submit a form dynamically
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.style.display = 'none';
@@ -451,32 +450,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     searchInput.addEventListener('keydown', (e) => {
         if (!currentSuggestions.length) return;
-        
+    
+        let shouldUpdateActive = false;
+    
         switch (e.key) {
             case 'ArrowDown':
                 e.preventDefault();
                 activeIndex = (activeIndex + 1) % currentSuggestions.length;
-                renderSuggestions(currentSuggestions);
-                scrollActiveIntoView();
+                shouldUpdateActive = true;
                 break;
-                
+    
             case 'ArrowUp':
                 e.preventDefault();
                 activeIndex = (activeIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
-                renderSuggestions(currentSuggestions);
-                scrollActiveIntoView();
+                shouldUpdateActive = true;
                 break;
-                
+    
             case 'Enter':
                 if (activeIndex >= 0 && currentSuggestions[activeIndex]) {
                     e.preventDefault();
                     window.location.href = currentSuggestions[activeIndex].url;
                 }
                 break;
-                
+    
             case 'Escape':
                 hideSuggestions();
                 break;
+        }
+    
+        if (shouldUpdateActive) {
+            suggestionsBox.querySelectorAll('.bookmark-suggestion-item').forEach((el, idx) => {
+                el.classList.toggle('active', idx === activeIndex);
+            });
+            scrollActiveIntoView();
         }
     });
 
