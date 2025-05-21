@@ -1,9 +1,9 @@
 function updateClock() {
-    document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { 
-        hour: '2-digit', 
-        minute: '2-digit', 
-        second: '2-digit', 
-        hour12: false, 
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
         timeZone: 'Europe/Berlin'
     });
 }
@@ -28,7 +28,7 @@ document.getElementById('searchForm').addEventListener('submit', (e) => {
     }
 });
 
-document.querySelector('.search-button').addEventListener('mousedown', function(e) {
+document.querySelector('.search-button').addEventListener('mousedown', function (e) {
     if (e.button === 1) {
         const query = document.querySelector('input[name="q"]').value.trim();
         if (query) {
@@ -38,7 +38,7 @@ document.querySelector('.search-button').addEventListener('mousedown', function(
     }
 });
 
-document.getElementById('searchDropdown').addEventListener('mousedown', function(e) {
+document.getElementById('searchDropdown').addEventListener('mousedown', function (e) {
     if (e.target.classList.contains('search-dropdown-item') && e.button === 1) {
         e.preventDefault();
         const engineUrl = e.target.getAttribute('onclick').match(/'(.*?)'/)[1];
@@ -52,14 +52,14 @@ document.getElementById('searchDropdown').addEventListener('mousedown', function
 function toggleSearchDropdown() {
     const dropdown = document.getElementById('searchDropdown');
     dropdown.classList.toggle('show');
-    
+
     function handleOutsideClick(e) {
         if (!dropdown.contains(e.target) && !e.target.classList.contains('search-dropdown-toggle')) {
             dropdown.classList.remove('show');
             document.removeEventListener('click', handleOutsideClick);
         }
     }
-    
+
     if (dropdown.classList.contains('show')) {
         document.addEventListener('click', handleOutsideClick);
     }
@@ -68,25 +68,25 @@ function toggleSearchDropdown() {
 function searchWithEngine(engineUrl) {
     const query = document.querySelector('input[name="q"]').value.trim();
     if (!query) return;
-    
+
     window.location.href = engineUrl + encodeURIComponent(query);
     document.getElementById('searchDropdown').style.display = 'none';
 }
 
 function handleSearchSubmit(event) {
     event.preventDefault();
-    
+
     const engineUrl = document.getElementById('searchEngineUrl').value;
     const query = document.querySelector('input[name="q"]').value.trim();
-    
+
     if (!query) return false;
-    
+
     if (engineUrl) {
         window.location.href = engineUrl + encodeURIComponent(query);
     } else {
         window.location.href = currentSearchURL + encodeURIComponent(query);
     }
-    
+
     return false;
 }
 
@@ -118,7 +118,7 @@ function toggleSettings() {
 
     settingsPopup.style.display = isVisible ? "none" : "block";
     backdrop.style.display = isVisible ? "none" : "block";
-    
+
     if (isVisible) {
         body.classList.remove('no-scroll');
     } else {
@@ -149,7 +149,7 @@ function updateSearchButtons() {
 
     searchBtn.disabled = isEmpty;
     dropdownBtn.disabled = isEmpty;
-    
+
     searchBtn.classList.toggle('disabled', isEmpty);
     dropdownBtn.classList.toggle('disabled', isEmpty);
 }
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const colorSchemeSelect = document.getElementById('color_scheme');
 
     resetGeneralBtn.style.display = 'none';
-    
+
     input.addEventListener('input', updateSearchButtons);
     updateSearchButtons();
     updateSearchEngine();
@@ -213,15 +213,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let draggedItem = null;
     let dragAllowed = false;
-    
+
     list.addEventListener('mousedown', (e) => {
         dragAllowed = e.target.classList.contains('drag-handle');
     });
-    
+
     list.addEventListener('mouseup', () => {
         dragAllowed = false;
     });
-    
+
     list.addEventListener('dragstart', (e) => {
         if (e.target.classList.contains('search-engine-item') && dragAllowed) {
             draggedItem = e.target;
@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateOrderInput();
         checkOrderChanged();
     });
-    
+
     list.addEventListener('dragend', () => {
         updateOrderInput();
         checkOrderChanged();
@@ -289,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateResetGeneralBtnVisibility();
 });
 
-(function() {
+(function () {
     const searchInput = document.querySelector('.search-input');
     const suggestionsBox = document.getElementById('bookmarkSuggestions');
     let activeIndex = -1;
@@ -297,12 +297,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function filterBookmarks(query) {
         if (!query.trim()) return [];
-        
+
         query = query.toLowerCase();
         const separators = /[\/\.,:\s\-]+/
-        
+
         return bookmarks
-            .map((b, idx) => ({...b, _idx: idx}))
+            .map((b, idx) => ({ ...b, _idx: idx }))
             .filter(b => {
                 const matchField = (field) => {
                     if (!field) return false;
@@ -311,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         .split(separators)
                         .some(word => word.startsWith(query));
                 };
-                
+
                 return matchField(b.name) || matchField(b.url) || matchField(b.category);
             });
     }
@@ -324,10 +324,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function highlightMatch(text, query, separators) {
         if (!text) return '';
-        
+
         const lowerQuery = query.toLowerCase();
         const parts = text.split(new RegExp(`(${separators.source})`, 'g'));
-        
+
         return parts.map(part => {
             if (!separators.test(part) && part.toLowerCase().startsWith(lowerQuery) && lowerQuery.length > 0) {
                 return `<mark>${escapeHtml(part.substr(0, query.length))}</mark>${escapeHtml(part.substr(query.length))}`;
@@ -394,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
         suggestionsBox.classList.add('show');
 
         suggestionsBox.querySelectorAll('.favorite-bookmark-suggestion').forEach(btn => {
-            btn.addEventListener('click', function(e) {
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
                 const idx = this.getAttribute('data-idx');
@@ -411,13 +411,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
-    
+
     function positionSuggestionsBox() {
         const rect = searchInput.getBoundingClientRect();
         suggestionsBox.style.position = 'absolute';
         suggestionsBox.style.left = rect.left + 'px';
         suggestionsBox.style.width = rect.width + 1 + 'px';
-        
+
         if (window.innerWidth > 768) {
             suggestionsBox.style.top = (rect.bottom + window.scrollY) + 'px';
         } else {
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function scrollActiveIntoView() {
         const active = suggestionsBox.querySelector('.bookmark-suggestion-item.active');
-        if (active) active.scrollIntoView({block: 'nearest'});
+        if (active) active.scrollIntoView({ block: 'nearest' });
     }
 
     function hideSuggestions() {
@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideSuggestions();
             return;
         }
-        
+
         currentSuggestions = filterBookmarks(val);
         activeIndex = -1;
         renderSuggestions(currentSuggestions);
@@ -450,34 +450,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     searchInput.addEventListener('keydown', (e) => {
         if (!currentSuggestions.length) return;
-    
+
         let shouldUpdateActive = false;
-    
+
         switch (e.key) {
             case 'ArrowDown':
                 e.preventDefault();
                 activeIndex = (activeIndex + 1) % currentSuggestions.length;
                 shouldUpdateActive = true;
                 break;
-    
+
             case 'ArrowUp':
                 e.preventDefault();
                 activeIndex = (activeIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
                 shouldUpdateActive = true;
                 break;
-    
+
             case 'Enter':
                 if (activeIndex >= 0 && currentSuggestions[activeIndex]) {
                     e.preventDefault();
                     window.location.href = currentSuggestions[activeIndex].url;
                 }
                 break;
-    
+
             case 'Escape':
                 hideSuggestions();
                 break;
         }
-    
+
         if (shouldUpdateActive) {
             suggestionsBox.querySelectorAll('.bookmark-suggestion-item').forEach((el, idx) => {
                 el.classList.toggle('active', idx === activeIndex);
@@ -492,7 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideSuggestions();
             return;
         }
-        
+
         currentSuggestions = filterBookmarks(val);
         activeIndex = -1;
         renderSuggestions(currentSuggestions);
@@ -507,12 +507,12 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 document.querySelectorAll('.form').forEach(form => {
-    form.addEventListener('submit', function() {
+    form.addEventListener('submit', function () {
         localStorage.setItem('scrollPosition', window.scrollY);
     });
 });
-  
-document.addEventListener('DOMContentLoaded', function() {
+
+document.addEventListener('DOMContentLoaded', function () {
     const scrollY = localStorage.getItem('scrollPosition');
     if (scrollY !== null) {
         function tryScroll() {
@@ -530,23 +530,23 @@ document.addEventListener('DOMContentLoaded', function() {
 document.addEventListener('keydown', (event) => {
     const activeEl = document.activeElement;
     const searchInput = document.getElementById('searchInput');
-    
+
     const isInputFocused = activeEl && (
-      activeEl.tagName === 'INPUT' ||
-      activeEl.tagName === 'TEXTAREA' ||
-      activeEl.isContentEditable
+        activeEl.tagName === 'INPUT' ||
+        activeEl.tagName === 'TEXTAREA' ||
+        activeEl.isContentEditable
     );
-  
+
     const popupIDs = ['editBookmarkModal', 'editSearchEngineModal', 'backdrop', 'settingsPopup'];
     const isPopupVisible = popupIDs.some(id => {
-      const el = document.getElementById(id);
-      return el && el.offsetParent !== null;
+        const el = document.getElementById(id);
+        return el && el.offsetParent !== null;
     });
-  
+
     if (!isInputFocused && !isPopupVisible) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (searchInput) {
-        searchInput.focus();
-      }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (searchInput) {
+            searchInput.focus();
+        }
     }
-  });
+});
