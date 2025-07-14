@@ -783,7 +783,7 @@ class AutoCompleteService {
             return `<span class="completion-word visible" style="animation-delay: ${index * 0.1}s">${sanitizedWord}</span>`;
         }).join(' ');
     
-        this.completionOverlay.innerHTML = `<span style="color: transparent;">${query}</span><span class="right-arrow">→</span><span class="completion-text">${wordSpans}</span>`;
+        this.completionOverlay.innerHTML = `<span class="completion-user-query">${query}</span><span class="right-arrow">→</span><span class="completion-text">${wordSpans}</span>`;
     }
 
     finalizeCompletion(completion, query) {
