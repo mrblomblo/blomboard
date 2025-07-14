@@ -838,7 +838,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 <div class="form-section">
                     <h3>Autocomplete Settings</h3>
 
-                    <div class="error-message" id="errorMessage"></div>
+                    <div class="error-message" id="ollamaAutocompleteErrorMessage"></div>
 
                     <div class="instructions">
                         <strong>Instructions:</strong>

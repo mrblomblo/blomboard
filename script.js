@@ -555,7 +555,7 @@ class AutoCompleteService {
     constructor() {
         this.searchInput = document.getElementById('searchInput');
         this.completionOverlay = document.getElementById('completionOverlay');
-        this.errorMessage = document.getElementById('errorMessage');
+        this.errorMessage = document.getElementById('ollamaAutocompleteErrorMessage');
         this.loadingIndicator = document.getElementById('loadingIndicator');
         this.retryButtonContainer = document.getElementById('retryButtonContainer');
         this.retryButton = document.getElementById('retryButton');
