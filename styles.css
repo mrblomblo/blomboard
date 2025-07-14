@@ -1020,7 +1020,7 @@ button:hover {
     position: absolute;
     top: 2px;
     bottom: 2px;
-    padding: 20px 0 20px 15px;
+    padding: 20px 0 20px 16px;
     font-size: 16px;
     pointer-events: none;
     color: var(--text);
@@ -1032,11 +1032,11 @@ button:hover {
     align-items: center;
 }
 
-.competion-user-query {
-    color: var(--red);
+.completion-user-query {
+    font-family: sans-serif;
+    color: transparent;
     opacity: 0;
     visibility: hidden;
-    font-size: 17px;
 }
 
 .completion-text {
