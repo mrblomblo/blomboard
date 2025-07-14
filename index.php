@@ -463,9 +463,17 @@ foreach ($_SESSION['search_engines'] as $engine) {
         </div>
         
         <div class="inner-container">
-            <form action="" method="GET" id="searchForm" class="form search-form" onsubmit="return handleSearchSubmit(event);">
-                <input type="text" name="q" id="searchInput" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" autofocus>
+            <form action="" method="GET" id="searchForm" class="form search-form search-container" onsubmit="return handleSearchSubmit(event);">
+                <input type="text" name="q" id="searchInput" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" spellcheck="false" autofocus>
                 <input type="hidden" name="scrollPosition" class="scrollPosition">
+
+                <div class="completion-overlay" id="completionOverlay"></div>
+                <div class="loading-indicator" id="loadingIndicator" style="display: none;">
+                    <span class="spinner"></span>
+                </div>
+                <div id="retryButtonContainer" style="display:none; position:absolute; top:50%; right:20px; transform:translateY(-50%); z-index:2;">
+                    <button id="retryButton" style="background:#667eea; color:#fff; border:none; border-radius:50%; width:32px; height:32px; font-size:18px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;" title="Retry">&#x21bb;</button>
+                </div>
 
                 <div class="search-button-group">
                     <button type="submit" class="search-button">
@@ -767,6 +775,52 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                         <button type="submit" name="save_general_settings" style="margin-top:1em;">Save Settings</button>
                         <button type="button" id="resetGeneralSettingsBtn" class="save_general_settings delete-engine-btn">Reset</button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h3>Autocomplete Settings</h3>
+
+                    <div class="instructions">
+                        <strong>Instructions:</strong>
+                        <ul>
+                            <li>Type your search query and wait 2 seconds for auto-completion</li>
+                            <li>Press <strong>Right Arrow</strong> or <strong>click</strong> the suggestion to accept it</li>
+                            <li>Configure the settings below to customize behavior</li>
+                            <li>Enable streaming to see real-time completion generation</li>
+                        </ul>
+                    </div>
+
+                    <form method="post" class="form" id="autocompleteSettingsForm">
+                        <label>
+                            <input type="checkbox" name="enable_autocomplete" id="enable_autocomplete" class="button-toggle"
+                                <?php if (!empty($_SESSION['enable_autocomplete'])) echo 'checked'; ?>>
+                            Enable autocomplete
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="streaming" id="streaming" class="button-toggle"
+                                <?php if (!empty($_SESSION['streaming'])) echo 'checked'; ?>>
+                            Enable streaming
+                        </label>
+
+                        <div class="form-group">
+                            <label for="ollama_autocomplete_endpoint">Ollama endpoint:</label>
+                            <input type="text" id="ollama_autocomplete_endpoint" name="ollama_autocomplete_endpoint" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ollama_autocomplete_model">Model:</label>
+                            <input type="text" id="ollama_autocomplete_model" name="ollama_autocomplete_model" required placeholder="https://">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ollama_autocomplete_system_prompt">System prompt:</label>
+                            <input type="text" id="ollama_autocomplete_system_prompt" name="ollama_autocomplete_system_prompt" list="categories" required>
+                        </div>
+
+                        <button type="submit" name="save_autocomplete_settings">Save Settings</button>
+                        <button type="button" id="resetAutocompleteSettingsBtn" class="save_autocomplete_settings delete-engine-btn">Reset</button>
                     </form>
                 </div>
 
