@@ -151,6 +151,7 @@ h1 {
 /* Search section */
 .search-form {
     display: flex;
+    position: relative;
     max-width: 100%;
     margin: 0 auto;
 }
@@ -1007,11 +1008,9 @@ button:hover {
 .completion-overlay {
     position: absolute;
     top: 2px;
-    left: 2px;
-    right: 60px;
     bottom: 2px;
-    padding: 20px 25px;
-    font-size: 18px;
+    padding: 20px 1rem;
+    font-size: 16px;
     pointer-events: none;
     color: var(--text);
     opacity: 0.5;
@@ -1043,16 +1042,16 @@ button:hover {
 .right-arrow {
     color: var(--primary);
     font-weight: bold;
-    margin: 0 4px;
+    margin: 0 4px 0 8px;
     cursor: pointer;
-    pointer-events: auto;
+    pointer-events: none;
     user-select: none;
 }
 
 .loading-indicator {
     position: absolute;
-    top: 50%;
-    right: 20px;
+    bottom: -10px;
+    right: 112px;
     transform: translateY(-50%);
     color: var(--primary);
     font-weight: bold;
@@ -1106,7 +1105,7 @@ button:hover {
 .autocomplete-retry-btn-container {
     position: absolute;
     top: 50%;
-    right: 20px;
+    right: 110px;
     transform: translateY(-50%);
     z-index: 2;
 }
@@ -1166,11 +1165,6 @@ button:hover {
         min-width: 0 !important;
         max-width: 100vw !important;
         border-radius: 0 0 13px 13px;
-    }
-
-    .inner-container,
-    .search-form {
-        position: relative;
     }
 
     .inner-container:has(.bookmark-suggestions-dropdown.show) .search-dropdown-toggle,
