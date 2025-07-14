@@ -524,12 +524,16 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 <input type="text" name="q" id="searchInput" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" spellcheck="false" autofocus>
                 <input type="hidden" name="scrollPosition" class="scrollPosition">
 
-                <div class="completion-overlay" id="completionOverlay"></div>
-                <div class="loading-indicator" id="loadingIndicator" style="display: none;">
-                    <span class="spinner"></span>
-                </div>
-                <div id="retryButtonContainer" class="autocomplete-retry-btn-container" style="display:none;">
-                    <button id="retryButton" class="autocomplete-retry-btn" title="Retry">&#x21bb;</button>
+                <div class="autocomplete-container">
+                    <div class="completion-overlay" id="completionOverlay"></div>
+
+                    <div class="loading-indicator" id="loadingIndicator" style="display: none;">
+                        <span class="spinner"></span>
+                    </div>
+
+                    <div id="retryButtonContainer" class="autocomplete-retry-btn-container" style="display:none;">
+                        <button id="retryButton" class="autocomplete-retry-btn" title="Retry">&#x21bb;</button>
+                    </div>
                 </div>
 
                 <div class="search-button-group">

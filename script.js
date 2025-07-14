@@ -572,6 +572,8 @@ class AutoCompleteService {
         this.initEventListeners();
     }
 
+
+
     initEventListeners() {
         this.searchInput.addEventListener('input', () => this.handleInput());
         this.searchInput.addEventListener('keydown', (e) => this.handleKeyDown(e));
@@ -792,7 +794,7 @@ class AutoCompleteService {
         if (cleanCompletion) {
             this.currentCompletion = cleanCompletion;
             const sanitizedCompletion = cleanCompletion.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            this.completionOverlay.innerHTML = `<span style="color: transparent;">${query}</span><span class="right-arrow">→</span><span class="completion-text">${sanitizedCompletion}</span>`;
+            this.completionOverlay.innerHTML = `<span class="competion-user-query">${query}</span><span class="right-arrow">→</span><span class="completion-text">${sanitizedCompletion}</span>`;
             this.showRetryButton();
         } else {
             this.clearCompletion();
@@ -869,6 +871,22 @@ class AutoCompleteService {
         };
     }
 }
+
+function syncAutocompleteContainerToSearchForm() {
+    const searchForm = document.getElementById('searchForm');
+    const autocompleteContainer = document.querySelector('.autocomplete-container');
+    if (!searchForm || !autocompleteContainer) return;
+
+    const rect = searchForm.getBoundingClientRect();
+
+    autocompleteContainer.style.left = rect.left + window.scrollX + 'px';
+    autocompleteContainer.style.top = rect.top + window.scrollY + 'px';
+    autocompleteContainer.style.width = rect.width + 'px';
+    autocompleteContainer.style.height = rect.height + 'px';
+}
+
+document.addEventListener('DOMContentLoaded', syncAutocompleteContainerToSearchForm);
+window.addEventListener('resize', syncAutocompleteContainerToSearchForm);
 
 document.addEventListener('DOMContentLoaded', () => {
     new AutoCompleteService();
