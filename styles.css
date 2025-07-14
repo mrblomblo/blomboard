@@ -1035,6 +1035,8 @@ button:hover {
     font-family: inherit;
     display: flex;
     align-items: center;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
 }
 
 .completion-user-query {
