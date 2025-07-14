@@ -379,6 +379,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    elseif (isset($_POST['save_autocomplete_settings'])) {
+        $_SESSION['enable_autocomplete'] = !empty($_POST['enable_autocomplete']);
+        $_SESSION['ollama_autocomplete_streaming'] = !empty($_POST['ollama_autocomplete_streaming']);
+
+        $_SESSION['ollama_autocomplete_endpoint'] = isset($_POST['ollama_autocomplete_endpoint']) ? trim($_POST['ollama_autocomplete_endpoint']) : 'http://localhost:11434';
+
+        $_SESSION['ollama_autocomplete_model'] = isset($_POST['ollama_autocomplete_model']) ? trim($_POST['ollama_autocomplete_model']) : 'llama3.2';
+
+        $_SESSION['ollama_autocomplete_system_prompt'] = isset($_POST['ollama_autocomplete_system_prompt']) ? trim($_POST['ollama_autocomplete_system_prompt']) : '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.';
+
+        if (!DEMO_MODE) {
+            $settingsFile = dataPath('autocomplete_settings.json');
+            $settings = [];
+            if (file_exists($settingsFile)) {
+                $settings = json_decode(file_get_contents($settingsFile), true) ?: [];
+            }
+
+            $settings['enable_autocomplete'] = !empty($_SESSION['enable_autocomplete']);
+            $settings['ollama_autocomplete_streaming'] = !empty($_SESSION['ollama_autocomplete_streaming']);
+            $settings['ollama_autocomplete_endpoint'] = $_SESSION['ollama_autocomplete_endpoint'];
+            $settings['ollama_autocomplete_model'] = $_SESSION['ollama_autocomplete_model'];
+            $settings['ollama_autocomplete_system_prompt'] = $_SESSION['ollama_autocomplete_system_prompt'];
+
+            saveJsonData($settingsFile, $settings);
+        }
+    }
+
     header('Location: ' . $_SERVER['PHP_SELF']);
     exit;
 }
