@@ -861,11 +861,11 @@ class AutoCompleteService {
 
     getSettings() {
         return {
-            endpoint: document.getElementById('endpoint').value,
-            model: document.getElementById('model').value,
-            systemPrompt: document.getElementById('systemPrompt').value,
-            streaming: document.getElementById('streaming').checked,
-            autoComplete: document.getElementById('autoComplete').checked
+            endpoint: document.getElementById('ollama_autocomplete_endpoint').value,
+            model: document.getElementById('ollama_autocomplete_model').value,
+            systemPrompt: document.getElementById('ollama_autocomplete_system_prompt').value,
+            streaming: document.getElementById('ollama_autocomplete_streaming').checked,
+            autoComplete: document.getElementById('enable_autocomplete').checked
         };
     }
 }

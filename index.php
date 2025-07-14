@@ -801,8 +801,8 @@ foreach ($_SESSION['search_engines'] as $engine) {
                         </label>
 
                         <label>
-                            <input type="checkbox" name="streaming" id="streaming" class="button-toggle"
-                                <?php if (!empty($_SESSION['streaming'])) echo 'checked'; ?>>
+                            <input type="checkbox" name="ollama_autocomplete_streaming" id="ollama_autocomplete_streaming" class="button-toggle"
+                                <?php if (!empty($_SESSION['ollama_autocomplete_streaming'])) echo 'checked'; ?>>
                             Enable streaming
                         </label>
 
