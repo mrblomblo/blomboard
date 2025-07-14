@@ -136,6 +136,18 @@ h1 {
     height: 100vh;
 }
 
+.error-message {
+    background-color: var(--maroon);
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+}
+
 /* Search section */
 .search-form {
     display: flex;
@@ -989,6 +1001,129 @@ button:hover {
     font-size: 1.2rem;
     color: var(--text);
     text-align: center;
+}
+
+/* AI Autocomplete */
+.completion-overlay {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 60px;
+    bottom: 2px;
+    padding: 20px 25px;
+    font-size: 18px;
+    pointer-events: none;
+    color: var(--text);
+    opacity: 0.5;
+    white-space: pre-wrap;
+    overflow: hidden;
+    border-radius: 13px;
+    font-family: inherit;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+}
+
+.completion-text {
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+}
+
+.completion-word {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.completion-word.visible {
+    opacity: 1;
+}
+
+.right-arrow {
+    color: var(--primary);
+    font-weight: bold;
+    margin: 0 4px;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+}
+
+.loading-indicator {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 20px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--text);
+    border-top: 3px solid var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg);}
+    100% { transform: rotate(360deg);}
+}
+
+.ollama-autocomplete-instructions {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.ollama-autocomplete-instructions h4 {
+    color: var(--primary);
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.ollama-autocomplete-instructions ul {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 1.5rem;
+}
+
+.ollama-autocomplete-instructions strong {
+    color: color-mix(in srgb, var(--text) 50%, var(--primary) 50%);
+}
+
+.autocomplete-retry-btn-container {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    z-index: 2;
+}
+
+.autocomplete-retry-btn {
+    background: var(--primary); 
+    color: var(--dark-text); 
+    border: none; 
+    border-radius: 50%; 
+    width: 32px; 
+    height: 32px; 
+    font-size: 18px; 
+    cursor: pointer; 
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08); 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
 }
 
 @media (max-width: 1000px) {

@@ -528,8 +528,8 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 <div class="loading-indicator" id="loadingIndicator" style="display: none;">
                     <span class="spinner"></span>
                 </div>
-                <div id="retryButtonContainer" style="display:none; position:absolute; top:50%; right:20px; transform:translateY(-50%); z-index:2;">
-                    <button id="retryButton" style="background:#667eea; color:#fff; border:none; border-radius:50%; width:32px; height:32px; font-size:18px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;" title="Retry">&#x21bb;</button>
+                <div id="retryButtonContainer" class="autocomplete-retry-btn-container" style="display:none;">
+                    <button id="retryButton" class="autocomplete-retry-btn" title="Retry">&#x21bb;</button>
                 </div>
 
                 <div class="search-button-group">
