@@ -60,6 +60,36 @@ $_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? false;
 $_SESSION['color_scheme'] = $_SESSION['color_scheme'] ?? 'auto';
 $_SESSION['enable_bookmarks'] = $_SESSION['enable_bookmarks'] ?? false;
 
+if (
+    !isset($_SESSION['enable_autocomplete']) ||
+    !isset($_SESSION['ollama_autocomplete_streaming']) ||
+    !isset($_SESSION['ollama_autocomplete_endpoint']) ||
+    !isset($_SESSION['ollama_autocomplete_model']) ||
+    !isset($_SESSION['ollama_autocomplete_system_prompt'])
+) {
+    $autocompleteSettingsFile = DEMO_MODE ? dataPath('demo_autocomplete_settings.json') : dataPath('autocomplete_settings.json');
+    if (file_exists($autocompleteSettingsFile)) {
+        $settings = json_decode(file_get_contents($autocompleteSettingsFile), true);
+        $_SESSION['enable_autocomplete'] = !empty($settings['enable_autocomplete']);
+        $_SESSION['ollama_autocomplete_streaming'] = !empty($settings['ollama_autocomplete_streaming']);
+        if (isset($settings['ollama_autocomplete_endpoint'])) {
+            $_SESSION['ollama_autocomplete_endpoint'] = $settings['ollama_autocomplete_endpoint'];
+        }
+        if (isset($settings['ollama_autocomplete_model'])) {
+            $_SESSION['ollama_autocomplete_model'] = $settings['ollama_autocomplete_model'];
+        }
+        if (isset($settings['ollama_autocomplete_system_prompt'])) {
+            $_SESSION['ollama_autocomplete_system_prompt'] = $settings['ollama_autocomplete_system_prompt'];
+        }
+    }
+}
+
+$_SESSION['enable_autocomplete'] = $_SESSION['enable_autocomplete'] ?? false;
+$_SESSION['ollama_autocomplete_streaming'] = $_SESSION['ollama_autocomplete_streaming'] ?? false;
+$_SESSION['ollama_autocomplete_endpoint'] = $_SESSION['ollama_autocomplete_endpoint'] ?? 'http://localhost:11434';
+$_SESSION['ollama_autocomplete_model'] = $_SESSION['ollama_autocomplete_model'] ?? 'llama3.2';
+$_SESSION['ollama_autocomplete_system_prompt'] = $_SESSION['ollama_autocomplete_system_prompt'] ?? '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.';
+
 function dataPath($filename) {
     return DATA_DIR . $filename;
 }
