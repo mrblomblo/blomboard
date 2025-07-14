@@ -794,7 +794,7 @@ class AutoCompleteService {
         if (cleanCompletion) {
             this.currentCompletion = cleanCompletion;
             const sanitizedCompletion = cleanCompletion.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            this.completionOverlay.innerHTML = `<span class="competion-user-query">${query}</span><span class="right-arrow">→</span><span class="completion-text">${sanitizedCompletion}</span>`;
+            this.completionOverlay.innerHTML = `<span class="completion-user-query">${query}</span><span class="right-arrow">→</span><span class="completion-text">${sanitizedCompletion}</span>`;
             this.showRetryButton();
         } else {
             this.clearCompletion();
