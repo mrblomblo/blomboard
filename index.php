@@ -781,11 +781,13 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 <div class="form-section">
                     <h3>Autocomplete Settings</h3>
 
+                    <div class="error-message" id="errorMessage"></div>
+
                     <div class="instructions">
                         <strong>Instructions:</strong>
                         <ul>
-                            <li>Type your search query and wait 2 seconds for auto-completion</li>
-                            <li>Press <strong>Right Arrow</strong> or <strong>click</strong> the suggestion to accept it</li>
+                            <li>Type your search query and wait 2 seconds for the autocompletion to start generating</li>
+                            <li>Press <strong>Right Arrow</strong> or <strong>click</strong>/<strong>tap</strong> the suggestion to accept it</li>
                             <li>Configure the settings below to customize behavior</li>
                             <li>Enable streaming to see real-time completion generation</li>
                         </ul>
@@ -806,17 +808,20 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                         <div class="form-group">
                             <label for="ollama_autocomplete_endpoint">Ollama endpoint:</label>
-                            <input type="text" id="ollama_autocomplete_endpoint" name="ollama_autocomplete_endpoint" required>
+                            <input type="text" id="ollama_autocomplete_endpoint" name="ollama_autocomplete_endpoint" required placeholder="https://"
+                                value="<?php echo isset($_SESSION['ollama_autocomplete_endpoint']) ? htmlspecialchars($_SESSION['ollama_autocomplete_endpoint']) : 'http://localhost:11434'; ?>">
                         </div>
 
                         <div class="form-group">
                             <label for="ollama_autocomplete_model">Model:</label>
-                            <input type="text" id="ollama_autocomplete_model" name="ollama_autocomplete_model" required placeholder="https://">
+                            <input type="text" id="ollama_autocomplete_model" name="ollama_autocomplete_model" required placeholder="llama3.2" 
+                                value="<?php echo isset($_SESSION['ollama_autocomplete_model']) ? htmlspecialchars($_SESSION['ollama_autocomplete_model']) : 'llama3.2'; ?>">
                         </div>
 
                         <div class="form-group">
                             <label for="ollama_autocomplete_system_prompt">System prompt:</label>
-                            <input type="text" id="ollama_autocomplete_system_prompt" name="ollama_autocomplete_system_prompt" list="categories" required>
+                            <input type="text" id="ollama_autocomplete_system_prompt" name="ollama_autocomplete_system_prompt" list="categories" required
+                                value="<?php echo isset($_SESSION['ollama_autocomplete_system_prompt']) ? htmlspecialchars($_SESSION['ollama_autocomplete_system_prompt']) : '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.'; ?>">
                         </div>
 
                         <button type="submit" name="save_autocomplete_settings">Save Settings</button>
