@@ -841,7 +841,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <div class="error-message" id="ollamaAutocompleteErrorMessage"></div>
 
                     <div class="ollama-autocomplete-instructions">
-                        <strong>Instructions:</strong>
+                        <h4>Instructions:</h4>
                         <ul>
                             <li>Type your search query and wait 2 seconds for the autocompletion to start generating</li>
                             <li>Press <strong>Right Arrow</strong> or <strong>click</strong>/<strong>tap</strong> the suggestion to accept it</li>
