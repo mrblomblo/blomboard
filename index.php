@@ -524,7 +524,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                 <input type="text" name="q" id="searchInput" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" spellcheck="false" autofocus>
                 <input type="hidden" name="scrollPosition" class="scrollPosition">
 
-                <div class="autocomplete-container">
+                <!--div class="autocomplete-container">
                     <div class="completion-overlay" id="completionOverlay"></div>
 
                     <div class="loading-indicator" id="loadingIndicator" style="display: none;">
@@ -534,7 +534,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <div id="retryButtonContainer" class="autocomplete-retry-btn-container" style="display:none;">
                         <button id="retryButton" class="autocomplete-retry-btn" title="Retry">&#x21bb;</button>
                     </div>
-                </div>
+                </div-->
 
                 <div class="search-button-group">
                     <button type="submit" class="search-button">
@@ -839,7 +839,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     </form>
                 </div>
 
-                <div class="form-section">
+                <!--div class="form-section">
                     <h3>Autocomplete Settings</h3>
 
                     <div class="error-message" id="ollamaAutocompleteErrorMessage"></div>
@@ -857,38 +857,38 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     <form method="post" class="form" id="autocompleteSettingsForm">
                         <label>
                             <input type="checkbox" name="enable_autocomplete" id="enable_autocomplete" class="button-toggle"
-                                <?php if (!empty($_SESSION['enable_autocomplete'])) echo 'checked'; ?>>
+                                <?php // if (!empty($_SESSION['enable_autocomplete'])) echo 'checked'; ?>>
                             Enable autocomplete
                         </label>
 
                         <label>
                             <input type="checkbox" name="ollama_autocomplete_streaming" id="ollama_autocomplete_streaming" class="button-toggle"
-                                <?php if (!empty($_SESSION['ollama_autocomplete_streaming'])) echo 'checked'; ?>>
+                                <?php // if (!empty($_SESSION['ollama_autocomplete_streaming'])) echo 'checked'; ?>>
                             Enable streaming
                         </label>
 
                         <div class="form-group">
                             <label for="ollama_autocomplete_endpoint">Ollama endpoint:</label>
                             <input type="text" id="ollama_autocomplete_endpoint" name="ollama_autocomplete_endpoint" required placeholder="https://"
-                                value="<?php echo isset($_SESSION['ollama_autocomplete_endpoint']) ? htmlspecialchars($_SESSION['ollama_autocomplete_endpoint']) : 'http://localhost:11434'; ?>">
+                                value="<?php // echo isset($_SESSION['ollama_autocomplete_endpoint']) ? htmlspecialchars($_SESSION['ollama_autocomplete_endpoint']) : 'http://localhost:11434'; ?>">
                         </div>
 
                         <div class="form-group">
                             <label for="ollama_autocomplete_model">Model:</label>
                             <input type="text" id="ollama_autocomplete_model" name="ollama_autocomplete_model" required placeholder="llama3.2" 
-                                value="<?php echo isset($_SESSION['ollama_autocomplete_model']) ? htmlspecialchars($_SESSION['ollama_autocomplete_model']) : 'llama3.2'; ?>">
+                                value="<?php // echo isset($_SESSION['ollama_autocomplete_model']) ? htmlspecialchars($_SESSION['ollama_autocomplete_model']) : 'llama3.2'; ?>">
                         </div>
 
                         <div class="form-group">
                             <label for="ollama_autocomplete_system_prompt">System prompt:</label>
                             <input type="text" id="ollama_autocomplete_system_prompt" name="ollama_autocomplete_system_prompt" list="categories" required
-                                value="<?php echo isset($_SESSION['ollama_autocomplete_system_prompt']) ? htmlspecialchars($_SESSION['ollama_autocomplete_system_prompt']) : '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.'; ?>">
+                                value="<?php // echo isset($_SESSION['ollama_autocomplete_system_prompt']) ? htmlspecialchars($_SESSION['ollama_autocomplete_system_prompt']) : '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.'; ?>">
                         </div>
 
                         <button type="submit" name="save_autocomplete_settings">Save Settings</button>
                         <button type="button" id="resetAutocompleteSettingsBtn" class="save_autocomplete_settings delete-engine-btn">Reset</button>
                     </form>
-                </div>
+                </div-->
 
                 <p class="settings-content-footer">
                     Made with <a>&#9829;</a> by Blomblo <a style="color: var(--overlay0);">•</a> <a href="https://github.com/mrblomblo" title="Visit Blomblo's GitHub page">GitHub</a>

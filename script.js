@@ -551,6 +551,7 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+/*
 class AutoCompleteService {
     constructor() {
         this.searchInput = document.getElementById('searchInput');
@@ -891,3 +892,4 @@ window.addEventListener('resize', syncAutocompleteContainerToSearchForm);
 document.addEventListener('DOMContentLoaded', () => {
     new AutoCompleteService();
 });
+*/
