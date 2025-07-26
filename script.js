@@ -81,10 +81,25 @@ function handleSearchSubmit(event) {
 
     if (!query) return false;
 
-    if (engineUrl) {
-        window.location.href = engineUrl + encodeURIComponent(query);
+    const isIpAddress = /^(\d{1,3}\.){3}\d{1,3}(:\d+)?$/i.test(query);
+    const isUrl = (
+        /^https?:\/\//i.test(query) ||
+        /^www\./i.test(query) ||
+        (/\.[a-z]{2,}$/i.test(query) && !query.includes(' ')) ||
+        isIpAddress
+    );
+
+    if (isUrl) {
+        let finalUrl;
+        if (isIpAddress) {
+            finalUrl = 'http://' + query;
+        } else {
+            const url = query.startsWith('www.') ? 'https://' + query : query;
+            finalUrl = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+        }
+        window.location.href = finalUrl;
     } else {
-        window.location.href = currentSearchURL + encodeURIComponent(query);
+        window.location.href = (engineUrl || currentSearchURL) + encodeURIComponent(query);
     }
 
     return false;
