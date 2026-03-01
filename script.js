@@ -1,11 +1,24 @@
+function getTimezone() {
+    if (typeof userTimezone === 'string' && userTimezone.length > 0) {
+        return userTimezone;
+    }
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch (e) {
+        return undefined;
+    }
+}
+
 function updateClock() {
-    document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {
+    const tz = getTimezone();
+    const options = {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
-        hour12: false,
-        timeZone: 'Europe/Berlin'
-    });
+        hour12: false
+    };
+    if (tz) options.timeZone = tz;
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString([], options);
 }
 
 function updateDate() {
@@ -17,16 +30,6 @@ updateClock();
 updateDate();
 setInterval(updateClock, 1000);
 setInterval(updateDate, 3600000); // Update date every hour
-
-document.getElementById('searchForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const searchInput = document.querySelector('.search-input').value.trim();
-    const searchEngineUrl = document.getElementById('searchEngineSelect').value;
-
-    if (searchInput !== '') {
-        window.location.href = searchEngineUrl + encodeURIComponent(searchInput);
-    }
-});
 
 document.querySelector('.search-button').addEventListener('mousedown', function (e) {
     if (e.button === 1) {
@@ -197,6 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const orderInput = document.getElementById('search_engines_order');
     const placementButtons = document.getElementById('placementButtons');
     const resetPlacementBtn = document.getElementById('resetPlacementBtn');
+    const enableBookmarksCheckbox = document.getElementById('enable_bookmarks');
     const resetGeneralBtn = document.getElementById('resetGeneralSettingsBtn');
     const favoritesOnlyCheckbox = document.getElementById('favorites_only');
     const colorSchemeSelect = document.getElementById('color_scheme');
@@ -282,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function isGeneralSettingsDirty() {
         return (
             favoritesOnlyCheckbox.checked !== originalGeneralSettings.favorites_only ||
+            enableBookmarksCheckbox.checked !== originalGeneralSettings.enable_bookmarks ||
             colorSchemeSelect.value !== originalGeneralSettings.color_scheme
         );
     }
@@ -291,10 +296,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     favoritesOnlyCheckbox.addEventListener('change', updateResetGeneralBtnVisibility);
+    enableBookmarksCheckbox.addEventListener('change', updateResetGeneralBtnVisibility);
     colorSchemeSelect.addEventListener('change', updateResetGeneralBtnVisibility);
 
     resetGeneralBtn.addEventListener('click', () => {
         favoritesOnlyCheckbox.checked = originalGeneralSettings.favorites_only;
+        enableBookmarksCheckbox.checked = originalGeneralSettings.enable_bookmarks;
         colorSchemeSelect.value = originalGeneralSettings.color_scheme;
         updateResetGeneralBtnVisibility();
     });
