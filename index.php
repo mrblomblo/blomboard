@@ -75,36 +75,6 @@ $_SESSION['enable_bookmarks'] = $_SESSION['enable_bookmarks'] ?? false;
 $_SESSION['timezone'] = $_SESSION['timezone'] ?? '';
 $_SESSION['hidden_categories'] = $_SESSION['hidden_categories'] ?? [];
 
-if (
-    !isset($_SESSION['enable_autocomplete']) ||
-    !isset($_SESSION['ollama_autocomplete_streaming']) ||
-    !isset($_SESSION['ollama_autocomplete_endpoint']) ||
-    !isset($_SESSION['ollama_autocomplete_model']) ||
-    !isset($_SESSION['ollama_autocomplete_system_prompt'])
-) {
-    $autocompleteSettingsFile = DEMO_MODE ? dataPath('demo_autocomplete_settings.json') : dataPath('autocomplete_settings.json');
-    if (file_exists($autocompleteSettingsFile)) {
-        $settings = json_decode(file_get_contents($autocompleteSettingsFile), true);
-        $_SESSION['enable_autocomplete'] = !empty($settings['enable_autocomplete']);
-        $_SESSION['ollama_autocomplete_streaming'] = !empty($settings['ollama_autocomplete_streaming']);
-        if (isset($settings['ollama_autocomplete_endpoint'])) {
-            $_SESSION['ollama_autocomplete_endpoint'] = $settings['ollama_autocomplete_endpoint'];
-        }
-        if (isset($settings['ollama_autocomplete_model'])) {
-            $_SESSION['ollama_autocomplete_model'] = $settings['ollama_autocomplete_model'];
-        }
-        if (isset($settings['ollama_autocomplete_system_prompt'])) {
-            $_SESSION['ollama_autocomplete_system_prompt'] = $settings['ollama_autocomplete_system_prompt'];
-        }
-    }
-}
-
-$_SESSION['enable_autocomplete'] = $_SESSION['enable_autocomplete'] ?? false;
-$_SESSION['ollama_autocomplete_streaming'] = $_SESSION['ollama_autocomplete_streaming'] ?? false;
-$_SESSION['ollama_autocomplete_endpoint'] = $_SESSION['ollama_autocomplete_endpoint'] ?? 'http://localhost:11434';
-$_SESSION['ollama_autocomplete_model'] = $_SESSION['ollama_autocomplete_model'] ?? 'llama3.2';
-$_SESSION['ollama_autocomplete_system_prompt'] = $_SESSION['ollama_autocomplete_system_prompt'] ?? '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.';
-
 function dataPath($filename) {
     return DATA_DIR . $filename;
 }
@@ -444,33 +414,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    elseif (isset($_POST['save_autocomplete_settings'])) {
-        $_SESSION['enable_autocomplete'] = !empty($_POST['enable_autocomplete']);
-        $_SESSION['ollama_autocomplete_streaming'] = !empty($_POST['ollama_autocomplete_streaming']);
-
-        $_SESSION['ollama_autocomplete_endpoint'] = isset($_POST['ollama_autocomplete_endpoint']) ? trim($_POST['ollama_autocomplete_endpoint']) : 'http://localhost:11434';
-
-        $_SESSION['ollama_autocomplete_model'] = isset($_POST['ollama_autocomplete_model']) ? trim($_POST['ollama_autocomplete_model']) : 'llama3.2';
-
-        $_SESSION['ollama_autocomplete_system_prompt'] = isset($_POST['ollama_autocomplete_system_prompt']) ? trim($_POST['ollama_autocomplete_system_prompt']) : '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.';
-
-        if (!DEMO_MODE) {
-            $settingsFile = dataPath('autocomplete_settings.json');
-            $settings = [];
-            if (file_exists($settingsFile)) {
-                $settings = json_decode(file_get_contents($settingsFile), true) ?: [];
-            }
-
-            $settings['enable_autocomplete'] = !empty($_SESSION['enable_autocomplete']);
-            $settings['ollama_autocomplete_streaming'] = !empty($_SESSION['ollama_autocomplete_streaming']);
-            $settings['ollama_autocomplete_endpoint'] = $_SESSION['ollama_autocomplete_endpoint'];
-            $settings['ollama_autocomplete_model'] = $_SESSION['ollama_autocomplete_model'];
-            $settings['ollama_autocomplete_system_prompt'] = $_SESSION['ollama_autocomplete_system_prompt'];
-
-            saveJsonData($settingsFile, $settings);
-        }
-    }
-
     header('Location: ' . $_SERVER['PHP_SELF']);
     exit;
 }
@@ -559,18 +502,6 @@ foreach ($_SESSION['search_engines'] as $engine) {
             <form action="" method="GET" id="searchForm" class="form search-form search-container" onsubmit="return handleSearchSubmit(event);">
                 <input type="text" name="q" id="searchInput" placeholder="Search with <?php echo htmlspecialchars($_SESSION['default_search_engine']); ?>..." class="search-input" autocomplete="off" spellcheck="false" autofocus>
                 <input type="hidden" name="scrollPosition" class="scrollPosition">
-
-                <!--div class="autocomplete-container">
-                    <div class="completion-overlay" id="completionOverlay"></div>
-
-                    <div class="loading-indicator" id="loadingIndicator" style="display: none;">
-                        <span class="spinner"></span>
-                    </div>
-
-                    <div id="retryButtonContainer" class="autocomplete-retry-btn-container" style="display:none;">
-                        <button id="retryButton" class="autocomplete-retry-btn" title="Retry">&#x21bb;</button>
-                    </div>
-                </div-->
 
                 <div class="search-button-group">
                     <button type="submit" class="search-button">
@@ -898,59 +829,8 @@ foreach ($_SESSION['search_engines'] as $engine) {
                     </form>
                 </div>
 
-                <!--div class="form-section">
-                    <h3>Autocomplete Settings</h3>
-
-                    <div class="error-message" id="ollamaAutocompleteErrorMessage"></div>
-
-                    <div class="ollama-autocomplete-instructions">
-                        <h4>Instructions:</h4>
-                        <ul>
-                            <li>Type your search query and wait 2 seconds for the autocompletion to start generating</li>
-                            <li>Press <strong>Right Arrow</strong> or <strong>click</strong>/<strong>tap</strong> the suggestion to accept it</li>
-                            <li>Configure the settings below to customize behavior</li>
-                            <li>Enable streaming to see real-time completion generation</li>
-                        </ul>
-                    </div>
-
-                    <form method="post" class="form" id="autocompleteSettingsForm">
-                        <label>
-                            <input type="checkbox" name="enable_autocomplete" id="enable_autocomplete" class="button-toggle"
-                                <?php // if (!empty($_SESSION['enable_autocomplete'])) echo 'checked'; ?>>
-                            Enable autocomplete
-                        </label>
-
-                        <label>
-                            <input type="checkbox" name="ollama_autocomplete_streaming" id="ollama_autocomplete_streaming" class="button-toggle"
-                                <?php // if (!empty($_SESSION['ollama_autocomplete_streaming'])) echo 'checked'; ?>>
-                            Enable streaming
-                        </label>
-
-                        <div class="form-group">
-                            <label for="ollama_autocomplete_endpoint">Ollama endpoint:</label>
-                            <input type="text" id="ollama_autocomplete_endpoint" name="ollama_autocomplete_endpoint" required placeholder="https://"
-                                value="<?php // echo isset($_SESSION['ollama_autocomplete_endpoint']) ? htmlspecialchars($_SESSION['ollama_autocomplete_endpoint']) : 'http://localhost:11434'; ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="ollama_autocomplete_model">Model:</label>
-                            <input type="text" id="ollama_autocomplete_model" name="ollama_autocomplete_model" required placeholder="llama3.2" 
-                                value="<?php // echo isset($_SESSION['ollama_autocomplete_model']) ? htmlspecialchars($_SESSION['ollama_autocomplete_model']) : 'llama3.2'; ?>">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="ollama_autocomplete_system_prompt">System prompt:</label>
-                            <input type="text" id="ollama_autocomplete_system_prompt" name="ollama_autocomplete_system_prompt" list="categories" required
-                                value="<?php // echo isset($_SESSION['ollama_autocomplete_system_prompt']) ? htmlspecialchars($_SESSION['ollama_autocomplete_system_prompt']) : '/no_think You are a search suggestion assistant. Given a partial user query, return the most likely and relevant completion to follow it. Only reply with the completion text to append to the existing query. No explanations, formatting, or quotation marks. Do not answer questions or queries, only return the most likely and relevant completion to follow it. Keep suggestions concise, natural, and contextually appropriate. If the input is a mathematical expression ending in \'= \', respond only with the correct numerical solution.'; ?>">
-                        </div>
-
-                        <button type="submit" name="save_autocomplete_settings">Save Settings</button>
-                        <button type="button" id="resetAutocompleteSettingsBtn" class="save_autocomplete_settings delete-engine-btn">Reset</button>
-                    </form>
-                </div-->
-
                 <p class="settings-content-footer">
-                    Made with <a>&#9829;</a> by Blomblo <a style="color: var(--overlay0);">•</a> <a href="https://github.com/mrblomblo" title="Visit Blomblo's GitHub page">GitHub</a>
+                    Made with <a>&#9829;</a> by Blomblo <a style="color: var(--overlay0);">•</a> <a href="https://github.com/mrblomblo/browser-start-page" title="Visit this project's GitHub page">GitHub</a>
                 </p>
             </div>
         </div>
