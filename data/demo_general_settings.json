@@ -1,5 +1,7 @@
 {
     "favorites_only": true,
     "enable_bookmarks": true,
-    "color_scheme": "dark"
+    "color_scheme": "dark",
+    "timezone": "",
+    "hidden_categories": []
 }
