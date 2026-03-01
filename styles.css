@@ -1,4 +1,5 @@
-:root, [prefers-color-scheme="dark"] {
+:root,
+[prefers-color-scheme="dark"] {
     --rosewater: #f5e0dc;
     --flamingo: #f2cdcd;
     --pink: #f5c2e7;
@@ -105,6 +106,7 @@ input[type="textarea"] {
 
 .secondary-inner-container {
     margin-top: 20px;
+    overflow: hidden;
 }
 
 .inner-inner-container {
@@ -112,6 +114,7 @@ input[type="textarea"] {
     border-radius: 23px;
     padding: 20px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
 }
 
 .inner-inner-container:not(:last-child) {
@@ -179,8 +182,8 @@ h1 {
     transition: background-color 0.3s, border-color 0.3s;
 }
 
-.search-form input[type="text"]:focus ~ .search-button-group,
-.search-form input[type="text"]:focus + .search-button-group {
+.search-form input[type="text"]:focus~.search-button-group,
+.search-form input[type="text"]:focus+.search-button-group {
     background-color: var(--primary);
     border-color: var(--primary);
 }
@@ -228,7 +231,8 @@ h1 {
     border-radius: 0 13px 13px 0;
 }
 
-.search-button, .search-dropdown-toggle {
+.search-button,
+.search-dropdown-toggle {
     transition: border-radius 0.15s;
 }
 
@@ -244,7 +248,7 @@ h1 {
     max-height: 50vh;
     min-width: 101px;
     max-width: 200px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     background-color: var(--surface1);
     border-radius: 0 0 13px 13px;
     overflow: hidden;
@@ -259,8 +263,8 @@ h1 {
     transform: scaleY(1);
 }
 
-.search-button-group:has(.search-dropdown.show) .search-button, 
-.search-button-group:has(.search-dropdown.show) .search-dropdown-toggle, 
+.search-button-group:has(.search-dropdown.show) .search-button,
+.search-button-group:has(.search-dropdown.show) .search-dropdown-toggle,
 .search-button-group:has(.search-dropdown.show) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
@@ -274,7 +278,7 @@ h1 {
     transform: rotateX(0deg);
 }
 
-.search-dropdown.show ~ .search-dropdown-toggle::after,
+.search-dropdown.show~.search-dropdown-toggle::after,
 .search-button-group:has(.search-dropdown.show) .search-dropdown-toggle::after {
     transform: rotateX(180deg);
 }
@@ -303,8 +307,8 @@ h1 {
 }
 
 .search-dropdown-toggle:disabled,
-.search-dropdown-toggle.disabled
-.search-button:disabled svg, 
+.search-dropdown-toggle.disabled,
+.search-button:disabled svg,
 .search-button.disabled svg {
     cursor: not-allowed !important;
     background-color: color-mix(in srgb, var(--primary) 60%, var(--card) 40%);
@@ -338,7 +342,7 @@ h1 {
     gap: 15px;
     max-width: calc(8 * 150px + 7 * 15px);
     margin: 0 auto;
-  }
+}
 
 .bookmark-item {
     background-color: var(--surface2);
@@ -418,7 +422,9 @@ h1 {
     margin-right: -15px;
 }
 
-.delete-bookmark, .edit-bookmark, .favorite-bookmark {
+.delete-bookmark,
+.edit-bookmark,
+.favorite-bookmark {
     background-color: rgba(0, 0, 0, 0.1);
     border-radius: 8px;
     padding: 3px 5px;
@@ -544,7 +550,10 @@ label {
     user-select: none;
 }
 
-input[type="text"], input[type="url"], textarea, select {
+input[type="text"],
+input[type="url"],
+textarea,
+select {
     width: 100%;
     padding: 10px 0 10px 10px;
     border: 1px solid var(--border);
@@ -556,7 +565,10 @@ input[type="text"], input[type="url"], textarea, select {
     transition: border-color 0.3s, border-radius 0.2s;
 }
 
-input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus {
+input[type="text"]:focus,
+input[type="url"]:focus,
+textarea:focus,
+select:focus {
     border-color: var(--primary);
 }
 
@@ -653,8 +665,11 @@ button:hover {
 
 #backdrop {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.5);
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
     z-index: 1000;
     display: none;
@@ -662,7 +677,7 @@ button:hover {
 
 #settingsPopup {
     position: fixed;
-    top: 50%; 
+    top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     background: none;
@@ -671,7 +686,7 @@ button:hover {
     border-radius: 33px;
     z-index: 1001;
     min-width: 75vw;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
     display: none;
     max-width: 90vw;
     max-height: 90vh;
@@ -745,7 +760,8 @@ button:hover {
     border-radius: 13px;
 }
 
-.search-engine-item:first-child:hover, .search-engine-item:last-child:hover {
+.search-engine-item:first-child:hover,
+.search-engine-item:last-child:hover {
     padding: 9.5px;
 }
 
@@ -821,7 +837,7 @@ button:hover {
     max-width: 100%;
     max-height: 0;
     z-index: 10;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     left: 0;
     right: 0;
     top: 100%;
@@ -835,7 +851,7 @@ button:hover {
 .bookmark-suggestions-dropdown.show {
     opacity: 1;
     pointer-events: auto;
-    overflow: scroll;
+    overflow: auto;
     max-height: 47.5vh;
     transform: scaleY(1);
 }
@@ -877,7 +893,7 @@ button:hover {
     padding: 0;
     opacity: 0;
     background-color: color-mix(in srgb, var(--primary) 30%, var(--surface1) 70%);
-    transition: opacity 0.2s;;
+    transition: opacity 0.2s;
 }
 
 .favorite-bookmark-suggestion:hover {
@@ -891,9 +907,12 @@ button:hover {
 
 .favorite-form {
     position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    margin: 0; padding: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
     z-index: 1000;
     display: flex;
     align-items: center;
@@ -923,7 +942,8 @@ button:hover {
     border-bottom-right-radius: 13px;
 }
 
-.bookmark-suggestion-item-wrapper:hover, .bookmark-suggestion-item-wrapper.active {
+.bookmark-suggestion-item-wrapper:hover,
+.bookmark-suggestion-item-wrapper.active {
     background: var(--surface2);
 }
 
@@ -971,7 +991,7 @@ button:hover {
     border-radius: 6px;
     font-size: 0.95em;
     white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     z-index: 20;
     margin-bottom: 0.25em;
     pointer-events: none;
@@ -1164,7 +1184,8 @@ button:hover {
         border-radius: 23px;
     }
 
-    .inner-container, .secondary-inner-container {
+    .inner-container,
+    .secondary-inner-container {
         padding: 10px;
         margin: 15px 5px;
         border-radius: 23px;
