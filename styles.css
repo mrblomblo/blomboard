@@ -1028,6 +1028,12 @@ button:hover {
     text-align: center;
 }
 
+.category-visibility-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+}
+
 /* AI Autocomplete */
 
 /*
