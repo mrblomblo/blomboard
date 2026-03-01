@@ -41,7 +41,10 @@ if (!isset($_SESSION['search_engines'])) {
 if (
     !isset($_SESSION['favorites_only']) ||
     !isset($_SESSION['enable_bookmarks']) ||
-    !isset($_SESSION['color_scheme'])
+    !isset($_SESSION['color_scheme']) ||
+    !isset($_SESSION['timezone']) ||
+    !isset($_SESSION['hidden_categories']) ||
+    !isset($_SESSION['default_search_engine_loaded'])
 ) {
     $generalSettingsFile = DEMO_MODE ? dataPath('demo_general_settings.json') : dataPath('general_settings.json');
     if (file_exists($generalSettingsFile)) {
@@ -51,6 +54,16 @@ if (
         if (isset($settings['color_scheme'])) {
             $_SESSION['color_scheme'] = $settings['color_scheme'];
         }
+        if (isset($settings['timezone'])) {
+            $_SESSION['timezone'] = $settings['timezone'];
+        }
+        if (isset($settings['hidden_categories'])) {
+            $_SESSION['hidden_categories'] = $settings['hidden_categories'];
+        }
+        if (isset($settings['default_search_engine'])) {
+            $_SESSION['default_search_engine'] = $settings['default_search_engine'];
+        }
+        $_SESSION['default_search_engine_loaded'] = true;
     }
 }
 
@@ -59,6 +72,8 @@ $_SESSION['search_engines'] = $_SESSION['search_engines'] ?? [];
 $_SESSION['favorites_only'] = $_SESSION['favorites_only'] ?? false;
 $_SESSION['color_scheme'] = $_SESSION['color_scheme'] ?? 'auto';
 $_SESSION['enable_bookmarks'] = $_SESSION['enable_bookmarks'] ?? false;
+$_SESSION['timezone'] = $_SESSION['timezone'] ?? '';
+$_SESSION['hidden_categories'] = $_SESSION['hidden_categories'] ?? [];
 
 if (
     !isset($_SESSION['enable_autocomplete']) ||
@@ -354,11 +369,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     elseif (isset($_POST['set_default_search'])) {
-        $_SESSION['default_search_engine'] = $_POST['default_search_engine'];
+        $_SESSION['default_search_engine'] = $_POST['set_default_search'];
+
+        if (!DEMO_MODE) {
+            $settingsFile = dataPath('general_settings.json');
+            $settings = [];
+            if (file_exists($settingsFile)) {
+                $settings = json_decode(file_get_contents($settingsFile), true) ?: [];
+            }
+            $settings['default_search_engine'] = $_SESSION['default_search_engine'];
+            saveJsonData($settingsFile, $settings);
+        }
     }
     
     elseif (isset($_POST['delete_search_engine'])) {
-        $index = $_POST['search_engine_index'];
+        $index = (int)$_POST['delete_search_engine'];
         if (isset($_SESSION['search_engines'][$index]) && count($_SESSION['search_engines']) > 1) {
             if ($_SESSION['default_search_engine'] === $_SESSION['search_engines'][$index]['name']) {
                 $_SESSION['default_search_engine'] = $_SESSION['search_engines'][0]['name'];
@@ -393,6 +418,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $scheme = in_array($_POST['color_scheme'], $allowed) ? $_POST['color_scheme'] : 'auto';
         $_SESSION['color_scheme'] = $scheme;
 
+        $_SESSION['timezone'] = isset($_POST['timezone']) ? trim($_POST['timezone']) : '';
+
+        $hiddenCategories = [];
+        if (isset($_POST['hidden_categories']) && is_array($_POST['hidden_categories'])) {
+            $hiddenCategories = array_map('trim', $_POST['hidden_categories']);
+        }
+        $_SESSION['hidden_categories'] = $hiddenCategories;
+
         if (!DEMO_MODE) {
             $settingsFile = dataPath('general_settings.json');
             $settings = [];
@@ -402,8 +435,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $settings['favorites_only'] = !empty($_SESSION['favorites_only']);
             $settings['enable_bookmarks'] = !empty($_SESSION['enable_bookmarks']);
-
             $settings['color_scheme'] = $_SESSION['color_scheme'];
+            $settings['timezone'] = $_SESSION['timezone'];
+            $settings['hidden_categories'] = $_SESSION['hidden_categories'];
+            $settings['default_search_engine'] = $_SESSION['default_search_engine'];
 
             saveJsonData($settingsFile, $settings);
         }
@@ -495,6 +530,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
     <script>
         const currentSearchURL = "<?php echo $currentSearchURL; ?>";
         const bookmarks = <?php echo json_encode($_SESSION['bookmarks']); ?>;
+        const userTimezone = "<?php echo addslashes($_SESSION['timezone']); ?>";
 
         const originalOrder = [
             <?php foreach ($_SESSION['search_engines'] as $index => $engine): ?>
@@ -567,6 +603,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                 <?php foreach ($categories as $category): ?>
                     <?php if (!empty($_SESSION['favorites_only']) && $category !== 'Favorites') continue; ?>
+                    <?php if (in_array($category, $_SESSION['hidden_categories'])) continue; ?>
                     <div class="inner-inner-container">
                         <h2 class="category-title"><?php echo htmlspecialchars($category); ?></h2>
 
@@ -580,7 +617,7 @@ foreach ($_SESSION['search_engines'] as $engine) {
 
                                     <div class="bookmark-item">
                                         <a href="<?php echo htmlspecialchars($bookmark['url']); ?>" class="bookmark-link">
-                                            <img src="<?php echo $bookmark['image']; ?>" class="bookmark-image">
+                                            <img src="<?php echo htmlspecialchars($bookmark['image']); ?>" class="bookmark-image">
                                             <hr class="bookmark-item-rule">
                                             <p><?php echo htmlspecialchars($bookmark['name']); ?></p>
                                         </a>
@@ -831,6 +868,28 @@ foreach ($_SESSION['search_engines'] as $engine) {
                             <option value="light" <?php if ($_SESSION['color_scheme'] === 'light') echo 'selected'; ?>>Light</option>
                             <option value="dark" <?php if ($_SESSION['color_scheme'] === 'dark') echo 'selected'; ?>>Dark</option>
                         </select>
+
+                        <div class="form-group" style="margin-top:1em;">
+                            <label for="timezone">Timezone:</label>
+                            <input type="text" id="timezone" name="timezone" placeholder="Auto-detected"
+                                value="<?php echo htmlspecialchars($_SESSION['timezone']); ?>">
+                            <small style="color:var(--subtext0);">Leave empty for auto-detection. Example: <code>Europe/Berlin</code>, <code>America/New_York</code></small>
+                        </div>
+
+                        <?php if (!empty($categories)): ?>
+                        <div class="form-group" style="margin-top:1em;">
+                            <label style="margin-bottom:0.75em;">Hidden Categories:</label>
+                            <div class="category-visibility-list">
+                                <?php foreach ($categories as $cat): ?>
+                                    <label>
+                                        <input type="checkbox" name="hidden_categories[]" value="<?php echo htmlspecialchars($cat); ?>" class="button-toggle"
+                                            <?php if (in_array($cat, $_SESSION['hidden_categories'])) echo 'checked'; ?>>
+                                        <?php echo htmlspecialchars($cat); ?>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <?php endif; ?>
 
                         <br>
 
