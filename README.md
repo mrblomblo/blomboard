@@ -1,27 +1,58 @@
-# A simple startpage for your browser.
+# Start Page
+
+Your self-hosted browser start page with bookmarks, search engines, and a clock.
 
 <img width="1920" alt="image" src="https://github.com/user-attachments/assets/1ea09284-8b52-4e6c-b58e-080c2634bfeb" />
 
-Not my proudest work, but someone might find a good use for it. I personally use this daily without issue, and have done so since the summer of '25.
+## Features
 
-**Just a heads up:**
-1. The styling is a bit opinionated.
-2. Pretty much all the code is AI-generated.
+- **Clock & date** with automatic timezone detection (or manual override)
+- **Multiple search engines** with drag-and-drop reordering
+- **Bookmarks** with categories, favorites, and auto-fetched (but customizable) icons
+- **Search suggestions** from your bookmarks as you type
+- **Category management** - hide specific categories from view
+- **Color scheme** - auto (system), light, or dark (Catppuccin)
+- **Demo mode** for testing without saving changes
 
-### Troubleshooting
-If you run into permissions errors, try running the commands below. It depends on your setup, but this works for me (using Apache on Arch):
+## Requirements
 
-```bash
-chmod 664 data/*
-chown http:http data
-chown http:http data/*
-```
+- PHP 7.4+
+- A web server (Apache, Nginx, etc.)
+- PHP GD extension (for image processing)
 
-### Current Issues
-- **Layout width:** When a category has many bookmarks, the site content gets undesirably wide.
-- **Timezone:** You currently need to manually set your timezone in [script.js](https://github.com/mrblomblo/browser-start-page/blob/main/script.js#L7).
+## Setup
 
-### Todo
-- [ ] Add the ability to manually sort bookmarks & categories
-- [ ] Add the ability to hide specific bookmark categories
-- [ ] Add automatic timezone recognition (or add a setting)
+1. Clone or download the repository into your web server's document root:
+   ```bash
+   git clone https://github.com/mrblomblo/browser-start-page.git /srv/http/startpage
+   ```
+
+2. Ensure the `data/` directory and its files are writable by the web server:
+   ```bash
+   chmod 664 data/*
+   chown http:http data
+   chown http:http data/*
+   ```
+   Replace `http:http` with your web server's user/group if different.
+
+3. Navigate to the page in your browser.
+
+## Configuration
+
+All settings are managed through the in-page settings panel (gear icon in the bottom-right corner).
+
+- **Bookmarks**: add, edit, delete, and favorite bookmarks. Bookmarks can belong to multiple comma-separated categories.
+- **Search engines**: add, edit, delete, reorder, and set a default search engine.
+- **General settings**: toggle bookmarks, favorites-only mode, color scheme, timezone, and category visibility.
+
+Data is stored as JSON files in the `data/` directory. The `uploads/` directory stores locally cached favicons and custom bookmark images.
+
+### Demo Mode
+
+Set `DEMO_MODE` to `true` in `index.php` to use demo data. Changes will not be saved in demo mode.
+
+## Troubleshooting
+
+**Permission errors**: ensure the `data/` and `uploads/` directories are writable by the web server user. See the setup instructions above.
+
+**Clock shows wrong time**: configure your timezone in the settings panel, or leave it empty for automatic detection.
