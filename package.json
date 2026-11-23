@@ -1,0 +1,32 @@
+{
+  "name": "blomboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@blomboard/shared run build",
+    "build:sdk": "npm --workspace=@blomboard/widget-sdk run build",
+    "build:backend": "npm --workspace=@blomboard/backend run build",
+    "build:frontend": "npm --workspace=@blomboard/frontend run build",
+    "build": "npm run build:shared && npm run build:sdk && npm run build:backend && npm run build:frontend",
+    "dev:backend": "npm --workspace=@blomboard/backend run dev",
+    "dev:frontend": "npm --workspace=@blomboard/frontend run dev",
+    "start": "npm --workspace=@blomboard/backend run start",
+    "typecheck": "npm --workspace=@blomboard/shared run typecheck && npm --workspace=@blomboard/widget-sdk run typecheck && npm --workspace=@blomboard/backend run typecheck && npm --workspace=@blomboard/frontend run typecheck",
+    "test": "npm --workspace=@blomboard/backend run test",
+    "auth:reset": "npm --workspace=@blomboard/backend run auth:reset --"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3"
+  }
+}

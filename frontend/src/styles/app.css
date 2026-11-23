@@ -1,0 +1,398 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  /* Everforest Light default (light) */
+  --primary-color: #8da101;
+  --primary-hover: #758600;
+  --primary-text: #f3ead3;
+  --background: #f3ead3;
+  --surface: #eae4ca;
+  --surface-hover: #bec5b2;
+  --surface-light: #e5dfc5;
+  --surface-light-hover: #d4ceb4;
+  --text: #5c6a72;
+  --text-secondary: #708089;
+  --text-tertiary: #939f91;
+  --tag-text: #f3ead3;
+  --border: #ddd8be;
+
+  --green: #8da101;
+  --orange: #f57d26;
+  --red: #f85552;
+  --blue: #3a94c5;
+
+  --success: var(--green);
+  --info: var(--blue);
+  --warning: var(--orange);
+  --danger: var(--red);
+
+  accent-color: var(--primary-color);
+  scrollbar-color: var(--surface-light-hover) var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-mode="light"]) {
+    /* Autumn default (dark, matching Blombrain) */
+    --primary-color: #d4741a;
+    --primary-hover: #b86214;
+    --primary-text: #1a1815;
+    --background: #1a1815;
+    --surface: #221f1a;
+    --surface-hover: #332e27;
+    --surface-light: #2a2620;
+    --surface-light-hover: #3d372e;
+    --text: #ece6d8;
+    --text-secondary: #b8a898;
+    --text-tertiary: #8c7d6e;
+    --tag-text: #1a1815;
+    --border: #5a4f3f;
+
+    --green: #879a39;
+    --orange: #d4741a;
+    --red: #cc523e;
+    --blue: #5da0a4;
+  }
+}
+
+:root[data-color-mode="light"] {
+  color-scheme: light;
+}
+
+:root[data-color-mode="dark"] {
+  color-scheme: dark;
+}
+
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--background);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+  }
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    font-family: Ubuntu, Verdana, Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    background-color: var(--background);
+    color: var(--text);
+  }
+
+  ::selection {
+    color: var(--primary-text);
+    background-color: var(--primary-color);
+  }
+
+  ::placeholder {
+    color: var(--text-tertiary);
+    opacity: 1;
+  }
+
+  code {
+    font-family: "JetBrains Mono", monospace;
+    background-color: var(--surface-light);
+    color: var(--text);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  [type="button"]:disabled,
+  [type="submit"]:disabled,
+  [type="reset"]:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .bb-canvas-grid {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--border) 75%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+  }
+
+  .bb-mono-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  .bb-btn,
+  .bb-btn-ghost,
+  .bb-btn-primary,
+  .bb-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.9rem;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .bb-btn:disabled,
+  .bb-btn-ghost:disabled,
+  .bb-btn-primary:disabled,
+  .bb-btn-danger:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .bb-btn {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  .bb-btn:hover:not(:disabled) {
+    background-color: var(--surface-light);
+    border-color: var(--primary-color);
+  }
+
+  .bb-btn-ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+  }
+
+  .bb-btn-ghost:hover:not(:disabled) {
+    color: var(--text);
+    background-color: var(--surface-light);
+  }
+
+  .bb-btn-primary {
+    background-color: var(--primary-color);
+    color: var(--primary-text);
+    border-color: var(--primary-color);
+    font-weight: 700;
+  }
+
+  .bb-btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .bb-btn-danger {
+    background-color: var(--danger);
+    color: var(--tag-text);
+    border-color: var(--danger);
+    font-weight: 700;
+  }
+
+  .bb-input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background-color: var(--background);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color 120ms ease, background-color 120ms ease;
+  }
+
+  .bb-input:hover {
+    border-color: var(--text-tertiary);
+  }
+
+  .bb-input:focus {
+    border-color: var(--primary-color);
+  }
+
+  .bb-error-msg {
+    display: none;
+    margin-top: 0.3rem;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .bb-input:is(:user-invalid, .user-invalid-fallback) {
+    border-color: var(--danger);
+  }
+
+  .bb-field:has(.bb-input:is(:user-invalid, .user-invalid-fallback)) .bb-error-msg {
+    display: block;
+  }
+
+  .bb-input:user-valid {
+    border-color: var(--success);
+  }
+
+  /* Segmented corner rail for minimal board controls */
+  .bb-dock {
+    display: inline-flex;
+    align-items: stretch;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .bb-dock-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.75rem;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--border);
+    transition: color 120ms ease, background-color 120ms ease;
+  }
+
+  .bb-dock-item:last-child {
+    border-right: 0;
+  }
+
+  .bb-dock-item:hover:not(:disabled) {
+    color: var(--text);
+    background-color: var(--surface-light);
+  }
+
+  .bb-dock-item.is-active {
+    color: var(--primary-color);
+    background-color: var(--surface-light);
+  }
+
+  .bb-dock-item.is-accent {
+    background-color: var(--primary-color);
+    color: var(--primary-text);
+    font-weight: 700;
+  }
+
+  .bb-dock-item.is-accent:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+  }
+}
+
+@layer utilities {
+  .font-mono-bb {
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  .bg-canvas {
+    background-color: var(--background);
+  }
+
+  .bg-surface {
+    background-color: var(--surface);
+  }
+
+  .bg-surface-light {
+    background-color: var(--surface-light);
+  }
+
+  .text-main {
+    color: var(--text);
+  }
+
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+
+  .text-tertiary {
+    color: var(--text-tertiary);
+  }
+
+  .text-primary {
+    color: var(--primary-color);
+  }
+
+  .hover\:text-primary:hover {
+    color: var(--primary-hover);
+  }
+
+  .text-danger {
+    color: var(--danger);
+  }
+
+  .text-success {
+    color: var(--success);
+  }
+
+  .border-line {
+    border-color: var(--border);
+  }
+
+  .border-primary {
+    border-color: var(--primary-color);
+  }
+
+  .border-danger {
+    border-color: var(--danger);
+  }
+}
+
+/* Native sharp-cornered modal dialog */
+dialog.bb-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--primary-color);
+  border-radius: 0;
+  background-color: var(--surface);
+  color: var(--text);
+  max-width: min(26rem, calc(100vw - 2rem));
+  width: 100%;
+}
+
+dialog.bb-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.bb-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.bb-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.68);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

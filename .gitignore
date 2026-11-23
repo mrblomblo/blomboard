@@ -1,4 +1,11 @@
-data/general_settings.json
-data/search_engines.json
-data/bookmarks.json
-uploads/*
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+data/
+uploads/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+*.log

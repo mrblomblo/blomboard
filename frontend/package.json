@@ -1,0 +1,26 @@
+{
+  "name": "@blomboard/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@blomboard/shared": "0.1.0",
+    "@blomboard/widget-sdk": "0.1.0",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@fontsource/ubuntu": "^5.2.0",
+    "@solidjs/web": "^2.0.3",
+    "solid-js": "^2.0.3"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.8"
+  }
+}
