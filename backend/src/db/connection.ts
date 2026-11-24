@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
+  BUILTIN_THEMES,
   GeneralSettingsSchema,
   type GeneralSettings,
   type ThemeDefinition,
@@ -20,6 +21,7 @@ export interface BlomboardDB {
 }
 
 const GENERAL_SETTINGS_KEY = "general";
+const BUILTIN_THEME_ORDER = new Map(BUILTIN_THEMES.map((theme, index) => [theme.id, index]));
 
 export function openDatabase(dbPath: string): BlomboardDB {
   if (dbPath !== ":memory:") {
@@ -58,7 +60,15 @@ export function openDatabase(dbPath: string): BlomboardDB {
       return GeneralSettingsSchema.parse({});
     }
     try {
-      const parsed = JSON.parse(row.value_json);
+      const parsed = JSON.parse(row.value_json) as Record<string, unknown>;
+      // Smoothly migrate legacy colorMode/darkThemeId/lightThemeId rows to activeThemeId
+      if (typeof parsed.activeThemeId !== "string" || !parsed.activeThemeId) {
+        if (parsed.colorMode === "light" && typeof parsed.lightThemeId === "string") {
+          parsed.activeThemeId = parsed.lightThemeId;
+        } else if (typeof parsed.darkThemeId === "string") {
+          parsed.activeThemeId = parsed.darkThemeId;
+        }
+      }
       return GeneralSettingsSchema.parse(parsed);
     } catch {
       return GeneralSettingsSchema.parse({});
@@ -82,7 +92,7 @@ export function openDatabase(dbPath: string): BlomboardDB {
 
   function listThemes(): ThemeDefinition[] {
     const rows = sqlite
-      .prepare("SELECT id, name, mode, is_builtin, variables_json FROM themes ORDER BY is_builtin DESC, name ASC")
+      .prepare("SELECT id, name, mode, is_builtin, variables_json FROM themes")
       .all() as Array<{
       id: string;
       name: string;
@@ -91,13 +101,23 @@ export function openDatabase(dbPath: string): BlomboardDB {
       variables_json: string;
     }>;
 
-    return rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      mode: row.mode,
-      isBuiltin: row.is_builtin === 1,
-      variables: ThemeVariablesSchema.parse(JSON.parse(row.variables_json)),
-    }));
+    return rows
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        mode: row.mode,
+        isBuiltin: row.is_builtin === 1,
+        variables: ThemeVariablesSchema.parse(JSON.parse(row.variables_json)),
+      }))
+      .sort((a, b) => {
+        if (a.isBuiltin !== b.isBuiltin) return a.isBuiltin ? -1 : 1;
+        if (a.isBuiltin && b.isBuiltin) {
+          const idxA = BUILTIN_THEME_ORDER.get(a.id) ?? 999;
+          const idxB = BUILTIN_THEME_ORDER.get(b.id) ?? 999;
+          if (idxA !== idxB) return idxA - idxB;
+        }
+        return a.name.localeCompare(b.name);
+      });
   }
 
   function close(): void {

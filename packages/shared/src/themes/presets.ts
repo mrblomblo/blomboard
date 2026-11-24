@@ -27,6 +27,35 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
     },
   },
   /*
+   * Dracula color scheme by Dracula Theme (MIT License)
+   * https://github.com/dracula/dracula-theme/blob/main/LICENSE
+   */
+  {
+    id: "dracula",
+    name: "Dracula",
+    mode: "dark",
+    isBuiltin: true,
+    variables: {
+      primaryColor: "#bd93f9",
+      primaryHover: "#a474f0",
+      primaryText: "#282a36",
+      background: "#282a36",
+      surface: "#333645",
+      surfaceHover: "#44475a",
+      surfaceLight: "#3e4154",
+      surfaceLightHover: "#50546b",
+      text: "#f8f8f2",
+      textSecondary: "#9aa5ce",
+      textTertiary: "#6272a4",
+      tagText: "#282a36",
+      border: "#6272a4",
+      green: "#50fa7b",
+      orange: "#ffb86c",
+      red: "#ff5555",
+      blue: "#8be9fd",
+    },
+  },
+  /*
    * Catppuccin Mocha color scheme by Catppuccin (MIT License)
    * https://github.com/catppuccin/palette/blob/main/LICENSE
    */
@@ -82,35 +111,6 @@ export const BUILTIN_THEMES: ThemeDefinition[] = [
       orange: "#fe640b",
       red: "#d20f39",
       blue: "#1e66f5",
-    },
-  },
-  /*
-   * Dracula color scheme by Dracula Theme (MIT License)
-   * https://github.com/dracula/dracula-theme/blob/main/LICENSE
-   */
-  {
-    id: "dracula",
-    name: "Dracula",
-    mode: "dark",
-    isBuiltin: true,
-    variables: {
-      primaryColor: "#bd93f9",
-      primaryHover: "#a474f0",
-      primaryText: "#282a36",
-      background: "#282a36",
-      surface: "#333645",
-      surfaceHover: "#44475a",
-      surfaceLight: "#3e4154",
-      surfaceLightHover: "#50546b",
-      text: "#f8f8f2",
-      textSecondary: "#9aa5ce",
-      textTertiary: "#6272a4",
-      tagText: "#282a36",
-      border: "#6272a4",
-      green: "#50fa7b",
-      orange: "#ffb86c",
-      red: "#ff5555",
-      blue: "#8be9fd",
     },
   },
   /*

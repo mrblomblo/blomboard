@@ -38,10 +38,10 @@ const PRESETS: PresetOption[] = [
 
 const PresetWireframe: Component<{ preset: LayoutPreset }> = (props) => {
   return (
-    <div class="border border-line bg-canvas p-3 h-40 flex flex-col justify-between">
+    <div class="border border-line bg-canvas p-3 h-40 rounded-control flex flex-col justify-between">
       <div class="flex items-center justify-between">
-        <span class="bb-mono-label">PREVIEW // {props.preset}</span>
-        <span class="bb-mono-label text-primary">12-COL</span>
+        <span class="text-[11px] font-medium text-secondary capitalize">{props.preset}</span>
+        <span class="text-[11px] text-tertiary">12 columns</span>
       </div>
 
       <Switch>
@@ -183,10 +183,10 @@ export const OnboardingView: Component = () => {
             )}
           </Show>
 
-          {/* Section 01: Board & Admin */}
+          {/* Section 1: Board & Admin */}
           <div class="flex flex-col gap-4">
             <div class="flex items-center justify-between border-b border-line pb-2">
-              <span class="bb-mono-label text-primary">01 / IDENTITY &amp; ADMIN</span>
+              <span class="text-xs font-semibold text-main">Admin account</span>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -251,11 +251,11 @@ export const OnboardingView: Component = () => {
                 </label>
                 <button
                   type="button"
-                  class="font-mono-bb text-[11px] text-tertiary hover:text-primary transition-colors"
+                  class="text-xs text-tertiary hover:text-primary transition-colors"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-pressed={showPassword() ? "true" : "false"}
                 >
-                  {showPassword() ? "[hide]" : "[show]"}
+                  {showPassword() ? "Hide" : "Show"}
                 </button>
               </div>
               <span id="onboard-password-hint" class="block text-[11px] text-tertiary mb-1.5">
@@ -282,10 +282,10 @@ export const OnboardingView: Component = () => {
             </div>
           </div>
 
-          {/* Section 02: Starting Layout */}
+          {/* Section 2: Starting Layout */}
           <div class="flex flex-col gap-3">
             <div class="flex items-center justify-between border-b border-line pb-2">
-              <span class="bb-mono-label text-primary">02 / STARTING PRESET</span>
+              <span class="text-xs font-semibold text-main">Starting layout</span>
             </div>
 
             <fieldset>
@@ -332,10 +332,10 @@ export const OnboardingView: Component = () => {
             </fieldset>
           </div>
 
-          {/* Section 03: Access */}
+          {/* Section 3: Access */}
           <div class="flex flex-col gap-3">
             <div class="flex items-center justify-between border-b border-line pb-2">
-              <span class="bb-mono-label text-primary">03 / ACCESS POLICY</span>
+              <span class="text-xs font-semibold text-main">Access</span>
             </div>
 
             <label class="flex items-start gap-3 border border-line bg-canvas p-3 cursor-pointer hover:border-[var(--text-tertiary)] transition-colors">

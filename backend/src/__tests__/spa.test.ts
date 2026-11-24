@@ -49,5 +49,10 @@ describe("SPA static serving", () => {
     assert.equal(favRes.status, 200);
     const favType = favRes.headers.get("content-type") ?? "";
     assert.ok(!favType.includes("text/html"), `Expected static asset, got content-type: ${favType}`);
+
+    const svgRes = await app.request("/favicon.svg");
+    assert.equal(svgRes.status, 200);
+    const svgType = svgRes.headers.get("content-type") ?? "";
+    assert.ok(svgType.includes("image/svg+xml"), `Expected SVG favicon, got content-type: ${svgType}`);
   });
 });

@@ -6,15 +6,14 @@ export const SecureLockView: Component = () => {
   const app = useApp();
 
   return (
-    <main class="min-h-screen bg-canvas bb-canvas-grid flex items-center justify-center p-6">
-      <section class="w-full max-w-sm bg-surface border border-line border-t-2 border-t-[var(--primary-color)]">
+    <main class="min-h-dvh bg-canvas flex items-center justify-center p-6">
+      <section class="w-full max-w-sm bb-panel">
         <div class="border-b border-line px-6 py-4">
-          <span class="bb-mono-label block text-primary">LOCKED // SECURE MODE</span>
-          <h1 class="mt-1 text-lg font-bold text-main">
+          <h1 class="text-base font-semibold text-main">
             {app.state.auth?.siteTitle ?? "Blomboard"}
           </h1>
           <p class="mt-1 text-xs text-secondary">
-            Authentication is required to view this board.
+            Sign in to view this board.
           </p>
         </div>
         <div class="p-6">

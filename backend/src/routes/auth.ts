@@ -5,6 +5,7 @@ import {
   OnboardingRequestSchema,
 } from "@blomboard/shared";
 import { hashPassword, verifyPassword } from "../db/crypto.js";
+import { applyLayoutPreset } from "../db/board.js";
 import { clearSession, createSession } from "../middleware/auth.js";
 import type { AppDependencies, AppEnv } from "../types.js";
 
@@ -78,6 +79,7 @@ export function createAuthRouter(deps: AppDependencies): Hono<AppEnv> {
         layoutPreset,
       });
 
+      applyLayoutPreset(deps.db.sqlite, layoutPreset);
       deps.db.setOnboarded(true);
       deps.db.sqlite.exec("COMMIT");
     } catch (error) {

@@ -7,20 +7,22 @@ import {
   type ThemeDefinition,
   type UpdateGeneralSettings,
 } from "@blomboard/shared";
+import type { WidgetThemeContext } from "@blomboard/widget-sdk";
 import {
   createContext,
   createEffect,
-  createSignal,
+  createMemo,
   createStore,
   onSettled,
   useContext,
   type ParentComponent,
 } from "solid-js";
 import { api, ApiError } from "../lib/api";
-import { applyThemeToDocument } from "../lib/theme";
+import { applyThemeToDocument, resolveActiveTheme } from "../lib/theme";
 
 export interface AppState {
   loading: boolean;
+  settingsLoaded: boolean;
   error: string | null;
   auth: AuthStatus | null;
   settings: GeneralSettings;
@@ -30,6 +32,7 @@ export interface AppState {
 
 export interface AppContextValue {
   state: AppState;
+  activeTheme(): WidgetThemeContext;
   refreshAll(): Promise<void>;
   submitOnboarding(payload: OnboardingRequest): Promise<void>;
   submitLogin(payload: LoginRequest): Promise<void>;
@@ -42,9 +45,11 @@ export interface AppContextValue {
 const DEFAULT_SETTINGS: GeneralSettings = {
   siteTitle: "Blomboard",
   secureMode: false,
-  colorMode: "auto",
-  lightThemeId: "everforest-light-soft",
-  darkThemeId: "autumn",
+  activeThemeId: "autumn",
+  borderRadius: 0,
+  gridColumns: 12,
+  subgridPositioning: false,
+  bookmarkSortMode: "manual",
   timezone: "",
   layoutPreset: "minimal",
 };
@@ -58,6 +63,7 @@ export function useApp(): AppContextValue {
 export const AppProvider: ParentComponent = (props) => {
   const [state, setState] = createStore<AppState>({
     loading: true,
+    settingsLoaded: false,
     error: null,
     auth: null,
     settings: { ...DEFAULT_SETTINGS },
@@ -65,28 +71,27 @@ export const AppProvider: ParentComponent = (props) => {
     loginModalOpen: false,
   });
 
-  const mediaQuery =
-    typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  const [systemDark, setSystemDark] = createSignal(mediaQuery ? mediaQuery.matches : true);
+  const activeTheme = createMemo<WidgetThemeContext>(() =>
+    resolveActiveTheme(
+      state.settings.activeThemeId,
+      state.themes,
+      state.settings.borderRadius,
+    ),
+  );
 
-  onSettled(() => {
-    if (!mediaQuery) return;
-    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    mediaQuery.addEventListener("change", onChange);
-    return () => mediaQuery.removeEventListener("change", onChange);
-  });
-
+  // Only overwrite the pre-paint cached theme once real settings are loaded from the backend
   createEffect(
     () => ({
-      colorMode: state.settings.colorMode,
-      lightThemeId: state.settings.lightThemeId,
-      darkThemeId: state.settings.darkThemeId,
+      loaded: state.settingsLoaded,
+      activeThemeId: state.settings.activeThemeId,
+      borderRadius: state.settings.borderRadius,
       themes: state.themes,
-      isDark: systemDark(),
       title: state.auth?.siteTitle ?? state.settings.siteTitle,
     }),
-    ({ colorMode, lightThemeId, darkThemeId, themes, isDark, title }) => {
-      applyThemeToDocument(colorMode, lightThemeId, darkThemeId, themes, isDark);
+    ({ loaded, activeThemeId, borderRadius, themes, title }) => {
+      if (loaded) {
+        applyThemeToDocument(activeThemeId, themes, borderRadius, true);
+      }
       document.title = title || "Blomboard";
     },
   );
@@ -108,6 +113,7 @@ export const AppProvider: ParentComponent = (props) => {
           setState((s) => {
             s.settings = settingsRes.settings;
             s.themes = settingsRes.themes;
+            s.settingsLoaded = true;
           });
         } catch (err) {
           if (!(err instanceof ApiError && err.status === 401)) {
@@ -139,6 +145,7 @@ export const AppProvider: ParentComponent = (props) => {
     setState((s) => {
       s.settings = settingsRes.settings;
       s.themes = settingsRes.themes;
+      s.settingsLoaded = true;
     });
   }
 
@@ -152,6 +159,7 @@ export const AppProvider: ParentComponent = (props) => {
     setState((s) => {
       s.settings = settingsRes.settings;
       s.themes = settingsRes.themes;
+      s.settingsLoaded = true;
     });
   }
 
@@ -167,6 +175,7 @@ export const AppProvider: ParentComponent = (props) => {
     setState((s) => {
       s.settings = res.settings;
       s.themes = res.themes;
+      s.settingsLoaded = true;
       if (s.auth) {
         s.auth.secureMode = res.settings.secureMode;
         s.auth.siteTitle = res.settings.siteTitle;
@@ -189,6 +198,7 @@ export const AppProvider: ParentComponent = (props) => {
 
   const value: AppContextValue = {
     state,
+    activeTheme,
     refreshAll,
     submitOnboarding,
     submitLogin,

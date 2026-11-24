@@ -83,11 +83,11 @@ export const LoginForm: Component<LoginFormProps> = (props) => {
           </label>
           <button
             type="button"
-            class="font-mono-bb text-[11px] text-tertiary hover:text-primary transition-colors"
+            class="text-xs text-tertiary hover:text-primary transition-colors"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-pressed={showPassword() ? "true" : "false"}
           >
-            {showPassword() ? "[hide]" : "[show]"}
+            {showPassword() ? "Hide" : "Show"}
           </button>
         </div>
         <input
