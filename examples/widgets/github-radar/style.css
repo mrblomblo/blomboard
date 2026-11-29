@@ -1,0 +1,37 @@
+.ghr-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.ghr-root > .bb-ui-stat-grid {
+  flex-shrink: 0;
+}
+
+.ghr-desc {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin: 0;
+  padding-bottom: 1px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ghr-list-wrap {
+  flex: 1 1 auto;
+  min-height: 84px;
+  overflow-y: auto;
+}
+
+.ghr-cache-note {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-family: "JetBrains Mono", monospace;
+}

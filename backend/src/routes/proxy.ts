@@ -97,15 +97,22 @@ export function createProxyRouter(
       );
       const token = secrets.apiKey ?? secrets.token ?? Object.values(secrets)[0];
       if (token) {
-        headers.Authorization = token.includes(" ") ? token : `Bearer ${token}`;
+        if (rule.authHeader) {
+          headers[rule.authHeader] = token;
+        } else if (rule.authQueryParam) {
+          targetUrl.searchParams.set(rule.authQueryParam, token);
+        } else {
+          headers.Authorization = token.includes(" ") ? token : `Bearer ${token}`;
+        }
       }
     }
 
     let requestBody: string | undefined;
     if (rule.method !== "GET") {
       try {
-        requestBody = await c.req.text();
-        if (requestBody) {
+        const raw = await c.req.text();
+        if (raw.length > 0) {
+          requestBody = raw;
           headers["Content-Type"] = c.req.header("content-type") ?? "application/json";
         }
       } catch {

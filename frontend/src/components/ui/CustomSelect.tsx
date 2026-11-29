@@ -4,6 +4,7 @@ import { createEffect, createMemo, createSignal, For, onSettled, Show, type Comp
 export interface CustomSelectOption {
   value: string;
   label: string;
+  description?: string;
   hint?: string;
 }
 
@@ -34,7 +35,9 @@ export const CustomSelect: Component<CustomSelectProps> = (props) => {
   function computeMenuPosition(): void {
     if (!triggerEl) return;
     const rect = triggerEl.getBoundingClientRect();
-    const estimatedHeight = Math.min(240, props.options.length * 36 + 12);
+    const hasDescriptions = props.options.some((o) => Boolean(o.description));
+    const rowHeight = hasDescriptions ? 52 : 36;
+    const estimatedHeight = Math.min(260, props.options.length * rowHeight + 12);
     const spaceBelow = window.innerHeight - rect.bottom - 12;
     const openUpward = spaceBelow < estimatedHeight && rect.top > estimatedHeight;
 
@@ -230,10 +233,19 @@ export const CustomSelect: Component<CustomSelectProps> = (props) => {
                     selectOption(opt);
                   }}
                 >
-                  <span class="truncate">{opt.label}</span>
+                  <div class="min-w-0 flex-1 flex flex-col">
+                    <span class="truncate">{opt.label}</span>
+                    <Show when={opt.description}>
+                      <span class="text-[11px] font-normal text-tertiary leading-snug mt-0.5">
+                        {opt.description}
+                      </span>
+                    </Show>
+                  </div>
                   <span class="flex items-center gap-2 shrink-0">
                     <Show when={opt.hint}>
-                      <span class="text-[11px] text-tertiary font-mono-bb">{opt.hint}</span>
+                      <span class="text-[11px] text-tertiary font-mono-bb truncate max-w-[96px]">
+                        {opt.hint}
+                      </span>
                     </Show>
                     <Show when={isSelected()}>
                       <span class="text-primary text-xs font-bold" aria-hidden="true">

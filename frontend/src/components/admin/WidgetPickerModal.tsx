@@ -47,6 +47,19 @@ export const WidgetPickerModal: Component = () => {
       onClose={() => board.closePicker()}
       title="Add widget"
       size="lg"
+      closeOnBackdrop={true}
+      headerExtra={
+        <button
+          type="button"
+          class="bb-btn py-1 px-2.5 text-xs"
+          onClick={() => {
+            board.closePicker();
+            board.openSettings("widgets");
+          }}
+        >
+          Manage / create custom
+        </button>
+      }
     >
       <div class="flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row gap-2.5">

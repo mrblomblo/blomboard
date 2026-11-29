@@ -1,0 +1,114 @@
+{
+  "id": "util.webhook-runner",
+  "name": "Homelab API & Webhook Runner",
+  "version": "1.0.0",
+  "author": "blomboard",
+  "description": "Trigger authenticated GET, POST, PUT, or DELETE webhooks against self-hosted APIs through the Blomboard proxy with saved presets in KV storage.",
+  "category": "utilities",
+  "renderer": "module",
+  "entry": "index.js",
+  "styles": "style.css",
+  "defaultSize": {
+    "w": 6,
+    "h": 4,
+    "minW": 3,
+    "minH": 3
+  },
+  "supportsFrameless": true,
+  "configSchema": {
+    "baseUrl": {
+      "type": "url",
+      "label": "Service Base URL",
+      "description": "Base URL of your self-hosted API or webhook receiver (e.g. http://localhost:8123).",
+      "placeholder": "http://localhost:8123",
+      "default": "https://httpbin.org"
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": "API Key / Bearer Token",
+      "description": "Encrypted at rest on the backend and injected by the proxy rule.",
+      "placeholder": "Optional secret token"
+    },
+    "authStyle": {
+      "type": "select",
+      "label": "Secret Injection Mode (for GET)",
+      "default": "bearer",
+      "options": [
+        { "value": "bearer", "label": "Authorization: Bearer <token>" },
+        { "value": "header", "label": "Custom Header (X-API-Key)" },
+        { "value": "query", "label": "Query Parameter (?api_key=...)" }
+      ]
+    },
+    "defaultPath": {
+      "type": "string",
+      "label": "Default endpoint path",
+      "placeholder": "get",
+      "default": "get"
+    },
+    "defaultBody": {
+      "type": "textarea",
+      "label": "Default JSON payload (for POST / PUT)",
+      "placeholder": "{\"action\": \"ping\"}",
+      "default": "{\n  \"source\": \"blomboard\",\n  \"action\": \"ping\"\n}"
+    }
+  },
+  "proxyRules": [
+    {
+      "id": "get_bearer",
+      "method": "GET",
+      "pathPrefix": "/",
+      "auth": "secret",
+      "allowedQueryParams": ["limit", "format"],
+      "binary": false,
+      "cacheTtlSeconds": 0
+    },
+    {
+      "id": "get_header",
+      "method": "GET",
+      "pathPrefix": "/",
+      "auth": "secret",
+      "authHeader": "X-API-Key",
+      "allowedQueryParams": ["limit", "format"],
+      "binary": false,
+      "cacheTtlSeconds": 0
+    },
+    {
+      "id": "get_query",
+      "method": "GET",
+      "pathPrefix": "/",
+      "auth": "secret",
+      "authQueryParam": "api_key",
+      "allowedQueryParams": ["limit", "format"],
+      "binary": false,
+      "cacheTtlSeconds": 0
+    },
+    {
+      "id": "post_json",
+      "method": "POST",
+      "pathPrefix": "/",
+      "auth": "secret",
+      "authHeader": "X-API-Key",
+      "allowedQueryParams": [],
+      "binary": false,
+      "cacheTtlSeconds": 0
+    },
+    {
+      "id": "put_json",
+      "method": "PUT",
+      "pathPrefix": "/",
+      "auth": "secret",
+      "allowedQueryParams": [],
+      "binary": false,
+      "cacheTtlSeconds": 0
+    },
+    {
+      "id": "delete_item",
+      "method": "DELETE",
+      "pathPrefix": "/",
+      "auth": "secret",
+      "allowedQueryParams": [],
+      "binary": false,
+      "cacheTtlSeconds": 0
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "util.hn-pulse",
+  "name": "Hacker News Top Stories",
+  "version": "1.0.0",
+  "author": "blomboard",
+  "description": "Zero-JavaScript declarative widget streaming live Hacker News front-page stories via the Algolia JSON API with SQLite caching.",
+  "category": "utilities",
+  "renderer": "declarative",
+  "defaultSize": {
+    "w": 5,
+    "h": 4,
+    "minW": 3,
+    "minH": 2
+  },
+  "supportsFrameless": true,
+  "configSchema": {},
+  "proxyRules": [
+    {
+      "id": "primary",
+      "method": "GET",
+      "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12",
+      "auth": "none",
+      "allowedQueryParams": [],
+      "binary": false,
+      "cacheTtlSeconds": 180
+    }
+  ],
+  "declarative": {
+    "template": "item-list",
+    "ruleId": "primary",
+    "refreshSeconds": 300,
+    "fields": [],
+    "itemsPath": "hits",
+    "maxItems": 12,
+    "titlePath": "title",
+    "subtitlePath": "author",
+    "metaPath": "points",
+    "linkPath": "url",
+    "imagePath": "",
+    "badgePath": "num_comments",
+    "emptyMessage": "No front-page stories returned."
+  }
+}

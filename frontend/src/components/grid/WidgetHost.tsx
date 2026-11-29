@@ -8,6 +8,8 @@ import {
 import { createEffect, Errored, Match, Show, Switch, type Component } from "solid-js";
 import { api } from "../../lib/api";
 import { resolveBuiltinWidgetModule } from "../../lib/builtinWidgets";
+import { mountDeclarativeWidget } from "../../lib/declarativeRenderer";
+import { mountCustomModuleWidget } from "../../lib/widgetRuntime";
 import { useApp } from "../../stores/appStore";
 import { useBoard } from "../../stores/boardStore";
 import { BlombookContinueWidget, BlombookLibraryWidget } from "../widgets/BlombookWidgets";
@@ -72,9 +74,13 @@ export const WidgetHost: Component<WidgetHostProps> = (props) => {
       frameless: () => manifest.supportsFrameless && inst.frameless,
       config: () => ({ ...inst.config }),
       setConfig: async (patch) => {
-        await board.updateInstance(inst.id, { config: patch });
+        const latest =
+          board.state.instances.find((item) => item.id === inst.id)?.config ?? inst.config;
+        await board.updateInstance(inst.id, { config: { ...latest, ...patch } });
       },
       proxyFetch: async (ruleId: string, options?: WidgetProxyRequestOptions) => {
+        const rule = manifest.proxyRules.find((r) => r.id === ruleId);
+        const method = options?.method ?? rule?.method ?? (options?.body !== undefined ? "POST" : "GET");
         const params = new URLSearchParams();
         if (options?.query) {
           for (const [k, v] of Object.entries(options.query)) {
@@ -86,14 +92,19 @@ export const WidgetHost: Component<WidgetHostProps> = (props) => {
         }
         const qs = params.toString();
         const url = `/api/widgets/instances/${encodeURIComponent(inst.id)}/proxy/${encodeURIComponent(ruleId)}${qs ? `?${qs}` : ""}`;
+        const hasBody = options?.body !== undefined && method !== "GET";
         return fetch(url, {
-          method: options?.body !== undefined ? "POST" : "GET",
+          method,
           credentials: "include",
           headers: {
-            ...(options?.body !== undefined ? { "Content-Type": "application/json" } : {}),
+            ...(hasBody ? { "Content-Type": "application/json" } : {}),
             ...options?.headers,
           },
-          body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
+          body: hasBody
+            ? typeof options.body === "string"
+              ? options.body
+              : JSON.stringify(options.body)
+            : undefined,
         });
       },
       store: {
@@ -118,6 +129,8 @@ export const WidgetHost: Component<WidgetHostProps> = (props) => {
     };
   }
 
+  const registryEntry = () => board.getRegistryEntry(props.instance.widgetId);
+
   createEffect(
     () => ({
       native: isNativeBuiltin(),
@@ -127,10 +140,12 @@ export const WidgetHost: Component<WidgetHostProps> = (props) => {
       frameless: props.instance.frameless,
       configJson: JSON.stringify(props.instance.config),
       manifest: props.manifest,
+      entry: registryEntry(),
+      installedAt: registryEntry()?.installedAt ?? 0,
       isAdmin: Boolean(app.state.auth?.authenticated),
       theme: app.activeTheme(),
     }),
-    ({ native, manifest }) => {
+    ({ native, manifest, entry }) => {
       if (native || !mountContainer) return;
       const container = mountContainer;
 
@@ -148,27 +163,25 @@ export const WidgetHost: Component<WidgetHostProps> = (props) => {
         return;
       }
 
-      const mod = resolveBuiltinWidgetModule(manifest.id);
-      if (!mod) {
-        container.replaceChildren(
-          SHARED_UI.WidgetShell({
-            title: displayTitle(),
-            frameless: props.instance.frameless,
-            content: SHARED_UI.EmptyState({
-              title: manifest.name,
-              description: "Custom ES module loading activates in Phase 5.",
-            }),
-          }),
-        );
-        return;
-      }
-
       const sdk = buildSdk(props.instance, manifest);
       let cleanup: WidgetCleanup | void;
       let cancelled = false;
 
-      try {
-        const result = mod.mount(container, sdk);
+      const handleMountError = (err: unknown, title = "Widget runtime error") => {
+        if (cancelled) return;
+        container.replaceChildren(
+          SHARED_UI.WidgetShell({
+            title: displayTitle(),
+            frameless: props.instance.frameless,
+            content: SHARED_UI.ErrorState({
+              title,
+              message: err instanceof Error ? err.message : String(err),
+            }),
+          }),
+        );
+      };
+
+      const attachMountResult = (result: WidgetCleanup | void | Promise<WidgetCleanup | void>) => {
         if (result instanceof Promise) {
           void result
             .then((fn) => {
@@ -178,32 +191,49 @@ export const WidgetHost: Component<WidgetHostProps> = (props) => {
                 cleanup = fn;
               }
             })
-            .catch((err) => {
-              if (!cancelled) {
-                container.replaceChildren(
-                  SHARED_UI.WidgetShell({
-                    title: displayTitle(),
-                    content: SHARED_UI.ErrorState({
-                      title: "Widget mount failed",
-                      message: err instanceof Error ? err.message : String(err),
-                    }),
-                  }),
-                );
-              }
-            });
+            .catch((err) => handleMountError(err, "Widget mount failed"));
         } else {
           cleanup = result;
         }
+      };
+
+      try {
+        if (manifest.renderer === "declarative") {
+          attachMountResult(mountDeclarativeWidget(container, sdk));
+        } else if (entry && (entry.source !== "builtin" || Boolean(manifest.entry))) {
+          const compiledBuiltin =
+            entry.source === "builtin" ? resolveBuiltinWidgetModule(manifest.id) : null;
+          if (compiledBuiltin) {
+            attachMountResult(compiledBuiltin.mount(container, sdk));
+          } else {
+            container.replaceChildren(
+              SHARED_UI.WidgetShell({
+                title: displayTitle(),
+                frameless: props.instance.frameless,
+                content: SHARED_UI.Skeleton({ variant: "lines", lines: 3 }),
+              }),
+            );
+            attachMountResult(mountCustomModuleWidget(container, entry, sdk));
+          }
+        } else {
+          const mod = resolveBuiltinWidgetModule(manifest.id);
+          if (!mod) {
+            container.replaceChildren(
+              SHARED_UI.WidgetShell({
+                title: displayTitle(),
+                frameless: props.instance.frameless,
+                content: SHARED_UI.EmptyState({
+                  title: manifest.name,
+                  description: "Widget module could not be resolved.",
+                }),
+              }),
+            );
+            return;
+          }
+          attachMountResult(mod.mount(container, sdk));
+        }
       } catch (err) {
-        container.replaceChildren(
-          SHARED_UI.WidgetShell({
-            title: displayTitle(),
-            content: SHARED_UI.ErrorState({
-              title: "Widget runtime error",
-              message: err instanceof Error ? err.message : String(err),
-            }),
-          }),
-        );
+        handleMountError(err);
       }
 
       return () => {

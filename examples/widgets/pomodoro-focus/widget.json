@@ -1,0 +1,73 @@
+{
+  "id": "util.pomodoro",
+  "name": "Pomodoro Focus & Tracker",
+  "version": "1.0.0",
+  "author": "blomboard",
+  "description": "Focus and break timer with SVG ring, daily streak tracking in KV storage, Web Audio chime, and multi-file ES module structure.",
+  "category": "utilities",
+  "renderer": "module",
+  "entry": "index.js",
+  "styles": "style.css",
+  "defaultSize": {
+    "w": 4,
+    "h": 3,
+    "minW": 2,
+    "minH": 2
+  },
+  "supportsFrameless": true,
+  "configSchema": {
+    "sessionLabel": {
+      "type": "string",
+      "label": "Focus label",
+      "placeholder": "Deep work",
+      "default": "Deep work"
+    },
+    "workMinutes": {
+      "type": "number",
+      "label": "Focus duration (minutes)",
+      "min": 1,
+      "max": 120,
+      "step": 1,
+      "default": 25
+    },
+    "shortBreakMinutes": {
+      "type": "number",
+      "label": "Short break (minutes)",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "default": 5
+    },
+    "longBreakMinutes": {
+      "type": "number",
+      "label": "Long break (minutes)",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "default": 15
+    },
+    "activePreset": {
+      "type": "select",
+      "label": "Active rhythm preset",
+      "default": "classic",
+      "options": [
+        { "value": "classic", "label": "Classic (25 / 5 / 15)" },
+        { "value": "sprint", "label": "Sprint (15 / 3 / 10)" },
+        { "value": "deep", "label": "Deep (50 / 10 / 25)" },
+        { "value": "custom", "label": "Use custom durations above" }
+      ]
+    },
+    "soundEnabled": {
+      "type": "boolean",
+      "label": "Play subtle chime when a phase finishes",
+      "default": true
+    },
+    "customTags": {
+      "type": "textarea",
+      "label": "Quick session notes (one per line)",
+      "placeholder": "Coding\nWriting\nReading",
+      "default": "Coding\nWriting\nReview"
+    }
+  },
+  "proxyRules": []
+}

@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { BUILTIN_THEMES, BUILTIN_WIDGET_MANIFESTS } from "@blomboard/shared";
+import { discoverBuiltinPackageWidgets } from "../services/builtinPackages.js";
 
 interface Migration {
   version: number;
@@ -302,7 +303,9 @@ function seedBuiltinThemes(db: DatabaseSync): void {
 }
 
 function seedBuiltinWidgets(db: DatabaseSync): void {
-  const validIds = new Set(BUILTIN_WIDGET_MANIFESTS.map((w) => w.id));
+  const packagedBuiltins = discoverBuiltinPackageWidgets().map((pkg) => pkg.manifest);
+  const allBuiltins = [...BUILTIN_WIDGET_MANIFESTS, ...packagedBuiltins];
+  const validIds = new Set(allBuiltins.map((w) => w.id));
   const existingBuiltins = db
     .prepare("SELECT id FROM widgets_registry WHERE source = 'builtin'")
     .all() as Array<{ id: string }>;
@@ -323,7 +326,7 @@ function seedBuiltinWidgets(db: DatabaseSync): void {
     WHERE widgets_registry.source = 'builtin'
   `);
 
-  for (const manifest of BUILTIN_WIDGET_MANIFESTS) {
+  for (const manifest of allBuiltins) {
     upsert.run(manifest.id, JSON.stringify(manifest), manifest.version, now);
   }
 }

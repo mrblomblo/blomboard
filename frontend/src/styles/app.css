@@ -932,8 +932,9 @@
     margin: 0;
     padding: 0.25rem;
     list-style: none;
-    max-block-size: 240px;
+    max-block-size: 260px;
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-gutter: stable;
     overscroll-behavior: contain;
     background-color: var(--surface);
@@ -1100,6 +1101,10 @@ dialog.bb-dialog.bb-dialog--md {
 
 dialog.bb-dialog.bb-dialog--lg {
   max-inline-size: min(52rem, calc(100% - 2rem));
+}
+
+dialog.bb-dialog.bb-dialog--xl {
+  max-inline-size: min(74rem, calc(100% - 2rem));
 }
 
 dialog.bb-dialog[open] {

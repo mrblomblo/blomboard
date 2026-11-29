@@ -33,6 +33,7 @@ export interface BoardState {
   mobilePreview: boolean;
   pickerOpen: boolean;
   settingsOpen: boolean;
+  settingsInitialTab: string | null;
   editingInstanceId: string | null;
   undoStack: LayoutSnapshot[];
   redoStack: LayoutSnapshot[];
@@ -41,12 +42,13 @@ export interface BoardState {
 export interface BoardContextValue {
   state: BoardState;
   loadBoard(): Promise<void>;
+  setRegistry(widgets: WidgetRegistryEntry[]): void;
   setEditMode(value: boolean): void;
   toggleEditMode(): void;
   setMobilePreview(value: boolean): void;
   openPicker(): void;
   closePicker(): void;
-  openSettings(): void;
+  openSettings(initialTab?: string): void;
   closeSettings(): void;
   openInstanceSettings(instanceId: string): void;
   closeInstanceSettings(): void;
@@ -117,6 +119,7 @@ export const BoardProvider: ParentComponent = (props) => {
     mobilePreview: false,
     pickerOpen: false,
     settingsOpen: false,
+    settingsInitialTab: null,
     editingInstanceId: null,
     undoStack: [],
     redoStack: [],
@@ -510,16 +513,33 @@ export const BoardProvider: ParentComponent = (props) => {
     return state.registry.find((entry) => entry.id === widgetId);
   }
 
+  function setRegistry(widgets: WidgetRegistryEntry[]): void {
+    const validIds = new Set(widgets.map((w) => w.id));
+    setState((s) => {
+      s.registry = widgets;
+      s.instances = s.instances.filter((inst) => validIds.has(inst.widgetId));
+    });
+  }
+
   const value: BoardContextValue = {
     state,
     loadBoard,
+    setRegistry,
     setEditMode,
     toggleEditMode,
     setMobilePreview,
     openPicker: () => setState((s) => { s.pickerOpen = true; }),
     closePicker: () => setState((s) => { s.pickerOpen = false; }),
-    openSettings: () => setState((s) => { s.settingsOpen = true; }),
-    closeSettings: () => setState((s) => { s.settingsOpen = false; }),
+    openSettings: (initialTab) =>
+      setState((s) => {
+        s.settingsInitialTab = initialTab ?? null;
+        s.settingsOpen = true;
+      }),
+    closeSettings: () =>
+      setState((s) => {
+        s.settingsOpen = false;
+        s.settingsInitialTab = null;
+      }),
     openInstanceSettings: (instanceId) => setState((s) => { s.editingInstanceId = instanceId; }),
     closeInstanceSettings: () => setState((s) => { s.editingInstanceId = null; }),
     addWidget,

@@ -1,0 +1,151 @@
+.awr-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  height: 100%;
+  min-height: 0;
+}
+
+.awr-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.awr-method-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.awr-method-btn {
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface-light);
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0.32rem 0.48rem;
+  cursor: pointer;
+}
+
+.awr-method-btn:last-child {
+  border-right: 0;
+}
+
+.awr-method-btn.is-active {
+  background: var(--primary-color);
+  color: var(--primary-text);
+}
+
+.awr-input {
+  flex: 1 1 140px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  padding: 0.34rem 0.55rem;
+  outline: none;
+}
+
+.awr-input:focus {
+  border-color: var(--primary-color);
+}
+
+.awr-textarea {
+  width: 100%;
+  min-height: 54px;
+  max-height: 92px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  padding: 0.4rem 0.55rem;
+  outline: none;
+}
+
+.awr-btn {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-light);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0.32rem 0.65rem;
+  cursor: pointer;
+}
+
+.awr-btn.is-primary {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.awr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.awr-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.awr-preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-light);
+  color: var(--text-secondary);
+  font-size: 10px;
+  padding: 0.16rem 0.45rem;
+}
+
+.awr-preset-chip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  font-size: 10px;
+}
+
+.awr-output {
+  flex: 1 1 auto;
+  min-height: 70px;
+  margin: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  padding: 0.5rem 0.6rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.awr-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 11px;
+  color: var(--text-secondary);
+}

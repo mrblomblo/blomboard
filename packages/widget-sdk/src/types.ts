@@ -5,6 +5,7 @@ export type StatusState = "up" | "degraded" | "down" | "unknown";
 export type DOMContent = string | Node | Array<string | Node | null | undefined> | null | undefined;
 
 export interface WidgetProxyRequestOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   query?: Record<string, string | number | boolean>;
   pathSuffix?: string;
   body?: unknown;

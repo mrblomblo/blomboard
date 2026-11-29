@@ -43,11 +43,56 @@ export const WidgetProxyRuleSchema = z.object({
   pathPrefix: z.string().optional(),
   url: z.string().url().optional(),
   auth: z.enum(["none", "secret"]).default("none"),
+  authHeader: z.string().trim().max(64).optional(),
+  authQueryParam: z.string().trim().max(64).optional(),
   allowedQueryParams: z.array(z.string()).default([]),
   binary: z.boolean().default(false),
   cacheTtlSeconds: z.number().int().min(0).max(86400).default(0),
 });
 export type WidgetProxyRule = z.infer<typeof WidgetProxyRuleSchema>;
+
+export const DeclarativeTemplateSchema = z.enum([
+  "stat-grid",
+  "item-list",
+  "media-grid",
+  "key-value",
+]);
+export type DeclarativeTemplate = z.infer<typeof DeclarativeTemplateSchema>;
+
+export const DeclarativeToneSchema = z.enum([
+  "default",
+  "primary",
+  "success",
+  "warning",
+  "danger",
+  "info",
+]);
+export type DeclarativeTone = z.infer<typeof DeclarativeToneSchema>;
+
+export const DeclarativeFieldMappingSchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  path: z.string().trim().max(200),
+  suffix: z.string().max(24).optional().default(""),
+  tone: DeclarativeToneSchema.optional().default("default"),
+});
+export type DeclarativeFieldMapping = z.infer<typeof DeclarativeFieldMappingSchema>;
+
+export const DeclarativeWidgetSpecSchema = z.object({
+  template: DeclarativeTemplateSchema.default("stat-grid"),
+  ruleId: z.string().min(1).max(64).default("fetch"),
+  refreshSeconds: z.number().int().min(0).max(86400).default(60),
+  fields: z.array(DeclarativeFieldMappingSchema).max(20).default([]),
+  itemsPath: z.string().trim().max(200).default(""),
+  maxItems: z.number().int().min(1).max(50).default(8),
+  titlePath: z.string().trim().max(120).default("title"),
+  subtitlePath: z.string().trim().max(120).default(""),
+  metaPath: z.string().trim().max(120).default(""),
+  linkPath: z.string().trim().max(120).default("url"),
+  imagePath: z.string().trim().max(120).default("image"),
+  badgePath: z.string().trim().max(120).default(""),
+  emptyMessage: z.string().trim().max(160).default("No data returned."),
+});
+export type DeclarativeWidgetSpec = z.infer<typeof DeclarativeWidgetSpecSchema>;
 
 export const WidgetSizeSchema = z.object({
   w: z.number().min(0.5).max(24),
@@ -76,6 +121,7 @@ export const WidgetManifestSchema = z.object({
   supportsFrameless: z.boolean().default(true),
   configSchema: z.record(z.string(), WidgetConfigFieldSchema).default({}),
   proxyRules: z.array(WidgetProxyRuleSchema).default([]),
+  declarative: DeclarativeWidgetSpecSchema.optional(),
 });
 export type WidgetManifest = z.infer<typeof WidgetManifestSchema>;
 
@@ -193,6 +239,84 @@ export const WidgetKvSetSchema = z.object({
   value: z.unknown(),
 });
 export type WidgetKvSetRequest = z.infer<typeof WidgetKvSetSchema>;
+
+export const WidgetInstallUrlSchema = z.object({
+  url: z.string().trim().url("Enter a valid http:// or https:// URL."),
+});
+export type WidgetInstallUrlRequest = z.infer<typeof WidgetInstallUrlSchema>;
+
+export interface WidgetPermissionReview {
+  manifest: WidgetManifest;
+  resolvedSourceType: "manifest" | "zip";
+  resolvedUrl: string;
+  alreadyInstalled: boolean;
+  isBuiltinConflict: boolean;
+  permissions: {
+    renderer: WidgetRenderer;
+    executesJavaScript: boolean;
+    proxyDomains: string[];
+    usesSecrets: boolean;
+    proxyRules: WidgetProxyRule[];
+  };
+}
+
+export const SaveWidgetFilesSchema = z.object({
+  manifestJson: z.string().min(2).max(128 * 1024),
+  entryCode: z.string().max(512 * 1024).optional().default(""),
+  styleCss: z.string().max(256 * 1024).optional().default(""),
+});
+export type SaveWidgetFilesRequest = z.input<typeof SaveWidgetFilesSchema>;
+
+export const ForkWidgetSchema = z.object({
+  newId: z
+    .string()
+    .trim()
+    .regex(
+      /^[a-z0-9][a-z0-9._-]{1,63}$/,
+      "Widget ID must be lowercase alphanumeric with dots, hyphens, or underscores.",
+    ),
+  newName: z.string().trim().min(1, "Widget name is required.").max(80),
+});
+export type ForkWidgetRequest = z.infer<typeof ForkWidgetSchema>;
+
+export const CreateNoCodeWidgetSchema = z.object({
+  id: z
+    .string()
+    .trim()
+    .regex(
+      /^[a-z0-9][a-z0-9._-]{1,63}$/,
+      "Widget ID must be lowercase alphanumeric with dots, hyphens, or underscores.",
+    ),
+  name: z.string().trim().min(1, "Widget name is required.").max(80),
+  description: z.string().trim().max(300).optional().default(""),
+  targetUrl: z.string().trim().url("Enter a valid http:// or https:// API URL."),
+  authMode: z.enum(["none", "bearer", "header", "query"]).default("none"),
+  authHeader: z.string().trim().max(64).optional().default(""),
+  authQueryParam: z.string().trim().max(64).optional().default(""),
+  cacheTtlSeconds: z.number().int().min(0).max(86400).default(60),
+  defaultW: z.number().min(1).max(24).default(4),
+  defaultH: z.number().min(1).max(24).default(3),
+  declarative: DeclarativeWidgetSpecSchema,
+});
+export type CreateNoCodeWidgetRequest = z.input<typeof CreateNoCodeWidgetSchema>;
+
+export const TestNoCodeEndpointSchema = z.object({
+  url: z.string().trim().url("Enter a valid http:// or https:// API URL."),
+  authMode: z.enum(["none", "bearer", "header", "query"]).default("none"),
+  authHeader: z.string().trim().max(64).optional().default(""),
+  authQueryParam: z.string().trim().max(64).optional().default(""),
+  apiKey: z.string().max(512).optional().default(""),
+});
+export type TestNoCodeEndpointRequest = z.input<typeof TestNoCodeEndpointSchema>;
+
+export interface WidgetFilesPayload {
+  id: string;
+  source: WidgetSource;
+  manifest: WidgetManifest;
+  manifestJson: string;
+  entryCode: string;
+  styleCss: string;
+}
 
 export function extractDefaultConfig(manifest: WidgetManifest): Record<string, unknown> {
   const defaults: Record<string, unknown> = {};

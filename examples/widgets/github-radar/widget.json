@@ -1,0 +1,82 @@
+{
+  "id": "util.github-radar",
+  "name": "GitHub Repo & Release Radar",
+  "version": "1.0.0",
+  "author": "blomboard",
+  "description": "Tracks stars, issues, forks, and recent releases for any GitHub (or Gitea/Forgejo) repository via the declarative proxy with optional PAT secret.",
+  "category": "utilities",
+  "renderer": "module",
+  "entry": "index.js",
+  "styles": "style.css",
+  "defaultSize": {
+    "w": 5,
+    "h": 4,
+    "minW": 3,
+    "minH": 2
+  },
+  "supportsFrameless": true,
+  "configSchema": {
+    "baseUrl": {
+      "type": "url",
+      "label": "API Base URL",
+      "description": "Defaults to GitHub API; also works with self-hosted Forgejo/Gitea /api/v1.",
+      "placeholder": "https://api.github.com",
+      "default": "https://api.github.com"
+    },
+    "repo": {
+      "type": "string",
+      "label": "Repository (owner/name)",
+      "placeholder": "solidjs/solid",
+      "default": "solidjs/solid"
+    },
+    "apiKey": {
+      "type": "secret",
+      "label": "Personal Access Token (optional)",
+      "description": "Encrypted at rest; raises rate limits and unlocks private repos.",
+      "placeholder": "ghp_..."
+    },
+    "releaseCount": {
+      "type": "number",
+      "label": "Recent releases to show",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5
+    },
+    "viewMode": {
+      "type": "select",
+      "label": "Default view",
+      "default": "combined",
+      "options": [
+        { "value": "combined", "label": "Stats + Releases" },
+        { "value": "stats", "label": "Stats Only" },
+        { "value": "releases", "label": "Releases Only" }
+      ]
+    },
+    "showDescription": {
+      "type": "boolean",
+      "label": "Show repository description",
+      "default": true
+    }
+  },
+  "proxyRules": [
+    {
+      "id": "repo",
+      "method": "GET",
+      "pathPrefix": "/repos/",
+      "auth": "secret",
+      "allowedQueryParams": [],
+      "binary": false,
+      "cacheTtlSeconds": 120
+    },
+    {
+      "id": "releases",
+      "method": "GET",
+      "pathPrefix": "/repos/",
+      "auth": "secret",
+      "allowedQueryParams": ["per_page"],
+      "binary": false,
+      "cacheTtlSeconds": 180
+    }
+  ]
+}

@@ -20,8 +20,9 @@ import { useBoard } from "../../stores/boardStore";
 import { useStartpage } from "../../stores/startpageStore";
 import { CustomSelect } from "../ui/CustomSelect";
 import { Dialog } from "../ui/Dialog";
+import { WidgetManagerTab } from "./WidgetManagerTab";
 
-type SettingsTab = "appearance" | "layout" | "bookmarks" | "search" | "account";
+type SettingsTab = "appearance" | "layout" | "widgets" | "bookmarks" | "search" | "account";
 
 const PRESET_OPTIONS: Array<{ id: LayoutPreset; title: string; desc: string }> = [
   {
@@ -94,6 +95,24 @@ export const SettingsModal: Component = () => {
     () => app.state.settings.siteTitle,
     (title) => {
       setTitleDraft(title);
+    },
+  );
+
+  createEffect(
+    () => ({ open: board.state.settingsOpen, initialTab: board.state.settingsInitialTab }),
+    ({ open, initialTab }) => {
+      if (
+        open &&
+        initialTab &&
+        (initialTab === "appearance" ||
+          initialTab === "layout" ||
+          initialTab === "widgets" ||
+          initialTab === "bookmarks" ||
+          initialTab === "search" ||
+          initialTab === "account")
+      ) {
+        setTab(initialTab);
+      }
     },
   );
 
@@ -455,6 +474,7 @@ export const SettingsModal: Component = () => {
   const tabs: Array<{ id: SettingsTab; label: string }> = [
     { id: "appearance", label: "Appearance" },
     { id: "layout", label: "Layout & Grid" },
+    { id: "widgets", label: "Widgets" },
     { id: "bookmarks", label: "Bookmarks" },
     { id: "search", label: "Search & Currency" },
     { id: "account", label: "Security & Account" },
@@ -1742,6 +1762,11 @@ export const SettingsModal: Component = () => {
                 </button>
               </div>
             </div>
+          </Match>
+
+          {/* Widgets Manager Tab */}
+          <Match when={tab() === "widgets"}>
+            <WidgetManagerTab />
           </Match>
         </Switch>
       </div>

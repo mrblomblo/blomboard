@@ -7,11 +7,13 @@ import type {
   CreateBookmarkRequest,
   CreateCategoryRequest,
   CreateCustomPresetRequest,
+  CreateNoCodeWidgetRequest,
   CreateSearchEngineRequest,
   CreateWidgetInstance,
   CurrencyProviderConfig,
   CurrencyRatesPayload,
   CustomPresetSummary,
+  ForkWidgetRequest,
   GeneralSettings,
   HealthCheckResult,
   HealthCheckTarget,
@@ -20,9 +22,11 @@ import type {
   NoteData,
   OnboardingRequest,
   RssFeedResponse,
+  SaveWidgetFilesRequest,
   SearchAutocompleteConfig,
   SearchAutocompleteResponse,
   SearchEngine,
+  TestNoCodeEndpointRequest,
   ThemeDefinition,
   UpdateBookmarkRequest,
   UpdateCategoryRequest,
@@ -34,7 +38,9 @@ import type {
   UpdateSearchEngineRequest,
   UpdateWidgetInstance,
   WeatherPayload,
+  WidgetFilesPayload,
   WidgetInstance,
+  WidgetPermissionReview,
   WidgetRegistryEntry,
 } from "@blomboard/shared";
 
@@ -264,6 +270,97 @@ export const api = {
       `/api/widgets/instances/${encodeURIComponent(instanceId)}/kv/${encodeURIComponent(key)}`,
       { method: "DELETE" },
     );
+  },
+
+  // Custom Widget Manager (Phase 5)
+  listWidgets(): Promise<{ widgets: WidgetRegistryEntry[] }> {
+    return apiFetch<{ widgets: WidgetRegistryEntry[] }>("/api/widgets");
+  },
+
+  uploadWidgetZip(
+    file: File,
+  ): Promise<{ widget: WidgetRegistryEntry; widgets: WidgetRegistryEntry[] }> {
+    const fd = new FormData();
+    fd.append("file", file);
+    return apiFetch("/api/widgets/install/zip", {
+      method: "POST",
+      body: fd,
+    });
+  },
+
+  previewWidgetUrl(url: string): Promise<{ review: WidgetPermissionReview }> {
+    return apiFetch("/api/widgets/install/url/preview", {
+      method: "POST",
+      body: JSON.stringify({ url }),
+    });
+  },
+
+  confirmWidgetUrl(
+    url: string,
+  ): Promise<{ widget: WidgetRegistryEntry; widgets: WidgetRegistryEntry[] }> {
+    return apiFetch("/api/widgets/install/url/confirm", {
+      method: "POST",
+      body: JSON.stringify({ url }),
+    });
+  },
+
+  testNoCodeEndpoint(
+    payload: TestNoCodeEndpointRequest,
+  ): Promise<{ status: number; data: unknown }> {
+    return apiFetch("/api/widgets/nocode/test", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  saveNoCodeWidget(
+    payload: CreateNoCodeWidgetRequest,
+  ): Promise<{ widget: WidgetRegistryEntry; widgets: WidgetRegistryEntry[] }> {
+    return apiFetch("/api/widgets/nocode", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  saveEditorWidget(
+    payload: SaveWidgetFilesRequest,
+  ): Promise<{ widget: WidgetRegistryEntry; widgets: WidgetRegistryEntry[] }> {
+    return apiFetch("/api/widgets/editor", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getWidgetFiles(id: string): Promise<WidgetFilesPayload> {
+    return apiFetch<WidgetFilesPayload>(`/api/widgets/${encodeURIComponent(id)}/files`);
+  },
+
+  forkWidget(
+    id: string,
+    payload: ForkWidgetRequest,
+  ): Promise<{ widget: WidgetRegistryEntry; widgets: WidgetRegistryEntry[] }> {
+    return apiFetch(`/api/widgets/${encodeURIComponent(id)}/fork`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  toggleWidgetEnabled(
+    id: string,
+    enabled: boolean,
+  ): Promise<{ widget: WidgetRegistryEntry; widgets: WidgetRegistryEntry[] }> {
+    return apiFetch(`/api/widgets/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ enabled }),
+    });
+  },
+
+  uninstallWidget(
+    id: string,
+  ): Promise<{ deleted: true; id: string; widgets: WidgetRegistryEntry[] }> {
+    return apiFetch(`/api/widgets/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
   },
 
   // Bookmarks & Categories

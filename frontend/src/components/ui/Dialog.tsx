@@ -6,8 +6,9 @@ export interface DialogProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   headerExtra?: JSX.Element;
+  closeOnBackdrop?: boolean;
 }
 
 export const Dialog: ParentComponent<DialogProps> = (props) => {
@@ -26,6 +27,14 @@ export const Dialog: ParentComponent<DialogProps> = (props) => {
     },
   );
 
+  createEffect(
+    () => Boolean(props.closeOnBackdrop),
+    (allowBackdrop) => {
+      if (!dialogEl) return;
+      dialogEl.setAttribute("closedby", allowBackdrop ? "any" : "closerequest");
+    },
+  );
+
   onSettled(() => {
     if (!dialogEl) return;
     const dialog = dialogEl;
@@ -39,7 +48,7 @@ export const Dialog: ParentComponent<DialogProps> = (props) => {
 
     dialog.addEventListener("close", handleClose);
 
-    // Fallback for browsers without native <dialog closedby="any"> support
+    // Fallback for browsers without native <dialog closedby> support
     let removeOutsideListeners: (() => void) | undefined;
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const isOutside = (e: PointerEvent) => {
@@ -53,10 +62,10 @@ export const Dialog: ParentComponent<DialogProps> = (props) => {
       };
       let pressedOutside = false;
       const onPointerDown = (e: PointerEvent) => {
-        pressedOutside = isOutside(e);
+        pressedOutside = Boolean(props.closeOnBackdrop) && isOutside(e);
       };
       const onPointerUp = (e: PointerEvent) => {
-        if (pressedOutside && isOutside(e)) {
+        if (props.closeOnBackdrop && pressedOutside && isOutside(e)) {
           dialog.close();
         }
         pressedOutside = false;
@@ -76,18 +85,20 @@ export const Dialog: ParentComponent<DialogProps> = (props) => {
   });
 
   const sizeClass = () =>
-    props.size === "lg"
-      ? "bb-dialog bb-dialog--lg"
-      : props.size === "md"
-        ? "bb-dialog bb-dialog--md"
-        : "bb-dialog";
+    props.size === "xl"
+      ? "bb-dialog bb-dialog--xl"
+      : props.size === "lg"
+        ? "bb-dialog bb-dialog--lg"
+        : props.size === "md"
+          ? "bb-dialog bb-dialog--md"
+          : "bb-dialog";
 
   return (
     <dialog
       ref={(el) => (dialogEl = el)}
       class={sizeClass()}
       aria-labelledby={titleId}
-      {...({ closedby: "any" } as Record<string, string>)}
+      {...({ closedby: props.closeOnBackdrop ? "any" : "closerequest" } as Record<string, string>)}
     >
       <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 shrink-0">
         <div class="min-w-0">

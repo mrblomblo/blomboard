@@ -9,3 +9,4 @@ export * from "./layout/grid.js";
 export * from "./widgets/builtins.js";
 export * from "./utils/omnibox.js";
 export * from "./utils/bookmarkHtml.js";
+export * from "./utils/jsonPath.js";
