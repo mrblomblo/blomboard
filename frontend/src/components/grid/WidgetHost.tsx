@@ -90,6 +90,9 @@ export const WidgetHost: Component<WidgetHostProps> = (props) => {
         if (options?.pathSuffix) {
           params.set("__path", options.pathSuffix);
         }
+        if (options?.bypassCache) {
+          params.set("__refresh", "1");
+        }
         const qs = params.toString();
         const url = `/api/widgets/instances/${encodeURIComponent(inst.id)}/proxy/${encodeURIComponent(ruleId)}${qs ? `?${qs}` : ""}`;
         const hasBody = options?.body !== undefined && method !== "GET";

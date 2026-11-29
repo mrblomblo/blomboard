@@ -59,8 +59,22 @@
     },
     "soundEnabled": {
       "type": "boolean",
-      "label": "Play subtle chime when a phase finishes",
+      "label": "Play sound when a phase finishes",
       "default": true
+    },
+    "soundVolume": {
+      "type": "range",
+      "label": "Sound volume",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 60
+    },
+    "customSound": {
+      "type": "audio",
+      "label": "Completion sound",
+      "description": "Upload an MP3, WAV, OGG, M4A, WebM, or FLAC file (max 2 MB), or use the built-in chime.",
+      "default": ""
     },
     "customTags": {
       "type": "textarea",

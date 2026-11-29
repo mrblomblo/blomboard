@@ -430,6 +430,15 @@ describe("Custom widget stack torture tests (real example widgets)", () => {
     assert.equal(relCached.headers.get("x-blomboard-cache"), "HIT");
     assert.equal(upstreamRequests.length, 1);
 
+    // Explicit __refresh=1 bypasses the warm cache and refreshes from upstream
+    const relForced = await app.request(
+      `/api/widgets/instances/${instance.id}/proxy/releases?__path=honojs/hono/releases&per_page=3&__refresh=1`,
+      { headers: { Cookie: cookie } },
+    );
+    assert.equal(relForced.status, 200);
+    assert.equal(relForced.headers.get("x-blomboard-cache"), "MISS");
+    assert.equal(upstreamRequests.length, 2);
+
     // Path traversal attack in __path must be blocked with 400
     const traversal = await app.request(
       `/api/widgets/instances/${instance.id}/proxy/repo?__path=../../user/emails`,
@@ -759,5 +768,156 @@ describe("Custom widget stack torture tests (real example widgets)", () => {
       /exceeds per-file size limit/i,
     );
     assert.ok(existsSync(path.join(deps.config.widgetsDir, "custom.hn-pulse", "widget.json")));
+  });
+
+  it("enforces audio upload magic-byte security, Range serving, preset preservation, and automatic orphan cleanup", async () => {
+    const deps: AppDependencies = { db, config: makeTestConfig(tmpDir), secretKey };
+    const app = createApp(deps);
+    const cookie = await onboard(app);
+
+    // Valid minimal WAV header (RIFF + size + WAVE + fmt chunk)
+    const wavBytes = Buffer.concat([
+      Buffer.from("RIFF", "ascii"),
+      Buffer.from([0x24, 0x00, 0x00, 0x00]),
+      Buffer.from("WAVEfmt ", "ascii"),
+      Buffer.alloc(28, 0),
+    ]);
+    // Valid minimal OGG header
+    const oggBytes = Buffer.concat([Buffer.from("OggS", "ascii"), Buffer.alloc(32, 1)]);
+
+    // 1. Reject unauthenticated upload
+    const unauthFd = new FormData();
+    unauthFd.append("file", new File([new Uint8Array(wavBytes)], "chime.wav", { type: "audio/wav" }));
+    const unauthRes = await app.request("/api/widgets/upload-audio", {
+      method: "POST",
+      body: unauthFd,
+    });
+    assert.equal(unauthRes.status, 401);
+
+    // 2. Reject spoofed HTML/JS pretending to be audio/mpeg (.mp3)
+    const spoofFd = new FormData();
+    spoofFd.append(
+      "file",
+      new File([new TextEncoder().encode("<script>alert(1)</script>")], "evil.mp3", {
+        type: "audio/mpeg",
+      }),
+    );
+    const spoofRes = await app.request("/api/widgets/upload-audio", {
+      method: "POST",
+      headers: { Cookie: cookie },
+      body: spoofFd,
+    });
+    assert.equal(spoofRes.status, 400);
+
+    // 3. Reject oversized (> 2 MB) audio file
+    const bigWav = Buffer.concat([wavBytes, Buffer.alloc(2 * 1024 * 1024 + 16, 0)]);
+    const bigFd = new FormData();
+    bigFd.append("file", new File([new Uint8Array(bigWav)], "huge.wav", { type: "audio/wav" }));
+    const bigRes = await app.request("/api/widgets/upload-audio", {
+      method: "POST",
+      headers: { Cookie: cookie },
+      body: bigFd,
+    });
+    assert.equal(bigRes.status, 400);
+
+    // 4. Upload valid WAV -> verify content-addressed dedup + safe Range serving
+    const fd1 = new FormData();
+    fd1.append("file", new File([new Uint8Array(wavBytes)], "chime.wav", { type: "audio/wav" }));
+    const up1 = await app.request("/api/widgets/upload-audio", {
+      method: "POST",
+      headers: { Cookie: cookie },
+      body: fd1,
+    });
+    assert.equal(up1.status, 201);
+    const saved1 = (await up1.json()) as { audioPath: string; filename: string };
+    assert.match(saved1.audioPath, /^\/api\/uploads\/audio-[a-f0-9]{16}\.wav$/);
+
+    const diskPath1 = path.join(deps.config.uploadsDir, saved1.filename);
+    assert.ok(existsSync(diskPath1));
+
+    // Serving with Range header returns 206 Partial Content + strict CSP & nosniff
+    const rangeRes = await app.request(saved1.audioPath, {
+      headers: { Cookie: cookie, Range: "bytes=0-11" },
+    });
+    assert.equal(rangeRes.status, 206);
+    assert.equal(rangeRes.headers.get("content-type"), "audio/wav");
+    assert.equal(rangeRes.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(rangeRes.headers.get("content-security-policy"), "default-src 'none'");
+    assert.equal(rangeRes.headers.get("accept-ranges"), "bytes");
+    assert.equal(rangeRes.headers.get("content-range"), `bytes 0-11/${wavBytes.length}`);
+
+    // 5. Attach audio to Pomodoro instance & save a custom preset referencing it
+    const instRes = await app.request("/api/board/instances", {
+      method: "POST",
+      headers: { Cookie: cookie, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        widgetId: "util.pomodoro",
+        config: { soundVolume: 75, customSound: saved1.audioPath },
+      }),
+    });
+    assert.equal(instRes.status, 201);
+    const { instance } = (await instRes.json()) as { instance: { id: string } };
+
+    const presetRes = await app.request("/api/board/presets", {
+      method: "POST",
+      headers: { Cookie: cookie, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Focus Layout With Audio" }),
+    });
+    assert.equal(presetRes.status, 201);
+    const { preset } = (await presetRes.json()) as { preset: { id: string } };
+
+    // 6. Upload second sound (OGG), switch instance to OGG -> WAV must STAY on disk because preset still references it!
+    const fd2 = new FormData();
+    fd2.append("file", new File([new Uint8Array(oggBytes)], "bell.ogg", { type: "audio/ogg" }));
+    const up2 = await app.request("/api/widgets/upload-audio", {
+      method: "POST",
+      headers: { Cookie: cookie },
+      body: fd2,
+    });
+    assert.equal(up2.status, 201);
+    const saved2 = (await up2.json()) as { audioPath: string; filename: string };
+    const diskPath2 = path.join(deps.config.uploadsDir, saved2.filename);
+
+    await app.request(`/api/board/instances/${instance.id}`, {
+      method: "PATCH",
+      headers: { Cookie: cookie, "Content-Type": "application/json" },
+      body: JSON.stringify({ config: { soundVolume: 50, customSound: saved2.audioPath } }),
+    });
+    assert.ok(existsSync(diskPath1), "WAV should remain while referenced by saved preset");
+    assert.ok(existsSync(diskPath2), "OGG should remain while referenced by active instance");
+
+    // 7. Delete the preset -> WAV is now unreferenced and MUST be auto-deleted, while OGG stays
+    await app.request(`/api/board/presets/${preset.id}`, {
+      method: "DELETE",
+      headers: { Cookie: cookie },
+    });
+    assert.equal(existsSync(diskPath1), false, "Orphaned WAV should be deleted after preset removal");
+    assert.ok(existsSync(diskPath2), "Active OGG must remain on disk");
+
+    // 8. Delete the widget instance -> OGG is now unreferenced and MUST be auto-deleted
+    await app.request(`/api/board/instances/${instance.id}`, {
+      method: "DELETE",
+      headers: { Cookie: cookie },
+    });
+    assert.equal(existsSync(diskPath2), false, "Orphaned OGG should be deleted after instance removal");
+
+    // 9. Abandoned unsaved upload is immediately removed by /api/widgets/uploads/cleanup
+    const draftFd = new FormData();
+    draftFd.append("file", new File([new Uint8Array(wavBytes)], "draft.wav", { type: "audio/wav" }));
+    const draftUp = await app.request("/api/widgets/upload-audio", {
+      method: "POST",
+      headers: { Cookie: cookie },
+      body: draftFd,
+    });
+    const draftSaved = (await draftUp.json()) as { filename: string };
+    assert.ok(existsSync(path.join(deps.config.uploadsDir, draftSaved.filename)));
+
+    const cleanRes = await app.request("/api/widgets/uploads/cleanup", {
+      method: "POST",
+      headers: { Cookie: cookie },
+    });
+    assert.equal(cleanRes.status, 200);
+    assert.equal(((await cleanRes.json()) as { deleted: number }).deleted, 1);
+    assert.equal(existsSync(path.join(deps.config.uploadsDir, draftSaved.filename)), false);
   });
 });

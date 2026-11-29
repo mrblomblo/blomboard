@@ -363,6 +363,23 @@ export const api = {
     });
   },
 
+  uploadWidgetAudio(
+    file: File,
+  ): Promise<{ audioPath: string; filename: string; bytes: number; mimeType: string }> {
+    const fd = new FormData();
+    fd.append("file", file);
+    return apiFetch("/api/widgets/upload-audio", {
+      method: "POST",
+      body: fd,
+    });
+  },
+
+  cleanupOrphanAudio(): Promise<{ deleted: number }> {
+    return apiFetch("/api/widgets/uploads/cleanup", {
+      method: "POST",
+    });
+  },
+
   // Bookmarks & Categories
   getBookmarks(): Promise<BookmarksResponse> {
     return apiFetch<BookmarksResponse>("/api/bookmarks");

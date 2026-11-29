@@ -10,6 +10,7 @@ export interface WidgetProxyRequestOptions {
   pathSuffix?: string;
   body?: unknown;
   headers?: Record<string, string>;
+  bypassCache?: boolean;
 }
 
 export interface WidgetStoreAPI {

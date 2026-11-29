@@ -22,9 +22,21 @@ export async function mount(container, sdk) {
   let activeTag = tags[0] || "";
   let tickTimer = null;
   let audioCtx = null;
+  let activeAudio = null;
   let disposed = false;
   let compactMode = false;
   let stats = sanitizeStats(null);
+
+  const volumeLevel = (() => {
+    const raw = Number(cfg.soundVolume ?? 60);
+    if (!Number.isFinite(raw)) return 0.6;
+    return Math.max(0, Math.min(1, raw / 100));
+  })();
+
+  const customSoundUrl =
+    typeof cfg.customSound === "string" && cfg.customSound.startsWith("/api/uploads/audio-")
+      ? cfg.customSound
+      : "";
 
   try {
     const saved = await sdk.store.get("stats");
@@ -41,8 +53,8 @@ export async function mount(container, sdk) {
     return durations.work * 60;
   }
 
-  function playChime() {
-    if (!cfg.soundEnabled || typeof window === "undefined") return;
+  function playSynthChime(vol) {
+    if (typeof window === "undefined") return;
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) return;
     try {
@@ -52,15 +64,41 @@ export async function mount(container, sdk) {
       osc.type = "sine";
       osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.18);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      const peakGain = Math.max(0.005, 0.25 * vol);
+      gain.gain.setValueAtTime(peakGain, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0005, audioCtx.currentTime + 0.36);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
-      osc.stop(audioCtx.currentTime + 0.36);
+      osc.stop(audioCtx.currentTime + 0.38);
     } catch {
       // Ignore audio autoplay blocks
     }
+  }
+
+  function playChime() {
+    if (!cfg.soundEnabled || volumeLevel <= 0 || typeof window === "undefined") return;
+
+    if (customSoundUrl) {
+      try {
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+        }
+        const audio = new Audio(customSoundUrl);
+        audio.volume = volumeLevel;
+        activeAudio = audio;
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => playSynthChime(volumeLevel));
+        }
+        return;
+      } catch {
+        // Fall back to built-in chime
+      }
+    }
+
+    playSynthChime(volumeLevel);
   }
 
   async function persistStats() {
@@ -363,6 +401,10 @@ export async function mount(container, sdk) {
     stopTicker();
     window.removeEventListener("keydown", onKeyDown);
     resizeObserver?.disconnect();
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio = null;
+    }
     if (audioCtx && typeof audioCtx.close === "function") {
       void audioCtx.close().catch(() => {});
     }

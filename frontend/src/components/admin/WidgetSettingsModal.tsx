@@ -1,5 +1,6 @@
 import type { WidgetConfigField } from "@blomboard/shared";
-import { createEffect, createMemo, createSignal, For, Match, Show, Switch, type Component } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Switch, type Component } from "solid-js";
+import { api } from "../../lib/api";
 import { useBoard } from "../../stores/boardStore";
 import { useStartpage } from "../../stores/startpageStore";
 import { CustomSelect } from "../ui/CustomSelect";
@@ -30,6 +31,138 @@ export const WidgetSettingsModal: Component = () => {
   const [error, setError] = createSignal<string | null>(null);
   const [newCategoryName, setNewCategoryName] = createSignal("");
   const [catBusy, setCatBusy] = createSignal(false);
+  const [audioUploadingKey, setAudioUploadingKey] = createSignal<string | null>(null);
+  const [audioTestingKey, setAudioTestingKey] = createSignal<string | null>(null);
+  const [hasUnsavedAudioUpload, setHasUnsavedAudioUpload] = createSignal(false);
+
+  let previewAudioEl: HTMLAudioElement | null = null;
+  let previewAudioCtx: AudioContext | null = null;
+
+  function stopPreviewAudio(): void {
+    if (previewAudioEl) {
+      previewAudioEl.pause();
+      previewAudioEl.currentTime = 0;
+      previewAudioEl = null;
+    }
+    if (previewAudioCtx && typeof previewAudioCtx.close === "function") {
+      void previewAudioCtx.close().catch(() => {});
+      previewAudioCtx = null;
+    }
+    setAudioTestingKey(null);
+  }
+
+  onCleanup(() => {
+    stopPreviewAudio();
+  });
+
+  function resolveLiveVolume(): number {
+    const raw = configDraft().soundVolume;
+    const defaultVol = manifest()?.configSchema?.soundVolume?.default;
+    const num = Number(raw ?? defaultVol ?? 60);
+    if (!Number.isFinite(num)) return 0.6;
+    return Math.max(0, Math.min(1, num / 100));
+  }
+
+  async function handleAudioUpload(key: string, file: File): Promise<void> {
+    setAudioUploadingKey(key);
+    setError(null);
+    stopPreviewAudio();
+    try {
+      const res = await api.uploadWidgetAudio(file);
+      setConfigValue(key, res.audioPath);
+      setHasUnsavedAudioUpload(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to upload audio file.");
+    } finally {
+      setAudioUploadingKey(null);
+    }
+  }
+
+  async function handleTestAudio(key: string): Promise<void> {
+    stopPreviewAudio();
+    setError(null);
+    const volume = resolveLiveVolume();
+    if (volume <= 0) {
+      setError("Volume is set to 0%. Increase volume above 0% to hear the sound.");
+      return;
+    }
+
+    const rawUrl = configDraft()[key];
+    const audioUrl =
+      typeof rawUrl === "string" && rawUrl.startsWith("/api/uploads/audio-") ? rawUrl : "";
+
+    setAudioTestingKey(key);
+    if (audioUrl) {
+      try {
+        const audio = new Audio(audioUrl);
+        audio.volume = volume;
+        previewAudioEl = audio;
+        audio.onended = () => {
+          if (previewAudioEl === audio) {
+            previewAudioEl = null;
+            setAudioTestingKey(null);
+          }
+        };
+        audio.onerror = () => {
+          if (previewAudioEl === audio) {
+            previewAudioEl = null;
+            setAudioTestingKey(null);
+            setError("Browser could not decode or play this audio file.");
+          }
+        };
+        await audio.play();
+      } catch (err) {
+        stopPreviewAudio();
+        setError(err instanceof Error ? err.message : "Audio playback was blocked.");
+      }
+      return;
+    }
+
+    // Play built-in default chime scaled by volume
+    const AudioCtor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtor) {
+      setAudioTestingKey(null);
+      setError("Web Audio API is not supported in this browser.");
+      return;
+    }
+    try {
+      const ctx = new AudioCtor();
+      previewAudioCtx = ctx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+      const peakGain = Math.max(0.005, 0.25 * volume);
+      gain.gain.setValueAtTime(peakGain, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0005, ctx.currentTime + 0.36);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.onended = () => {
+        if (previewAudioCtx === ctx) {
+          void ctx.close().catch(() => {});
+          previewAudioCtx = null;
+          setAudioTestingKey(null);
+        }
+      };
+      osc.start();
+      osc.stop(ctx.currentTime + 0.38);
+    } catch (err) {
+      stopPreviewAudio();
+      setError(err instanceof Error ? err.message : "Could not play test chime.");
+    }
+  }
+
+  function handleCloseModal(): void {
+    stopPreviewAudio();
+    if (hasUnsavedAudioUpload()) {
+      setHasUnsavedAudioUpload(false);
+      void api.cleanupOrphanAudio().catch(() => {});
+    }
+    board.closeInstanceSettings();
+  }
 
   createEffect(
     () => activeInstance(),
@@ -51,6 +184,8 @@ export const WidgetSettingsModal: Component = () => {
       setClearSecretFlags({});
       setConfigDraft(nextDraft);
       setNewCategoryName("");
+      setHasUnsavedAudioUpload(false);
+      stopPreviewAudio();
       setError(null);
     },
   );
@@ -114,6 +249,8 @@ export const WidgetSettingsModal: Component = () => {
         adminOnly: adminOnly(),
         config: payloadConfig,
       });
+      setHasUnsavedAudioUpload(false);
+      stopPreviewAudio();
       board.closeInstanceSettings();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save widget settings.");
@@ -125,7 +262,7 @@ export const WidgetSettingsModal: Component = () => {
   return (
     <Dialog
       open={activeInstance() !== null}
-      onClose={() => board.closeInstanceSettings()}
+      onClose={handleCloseModal}
       title={manifest()?.name ? `${manifest()!.name} settings` : "Widget settings"}
       size="md"
     >
@@ -224,6 +361,89 @@ export const WidgetSettingsModal: Component = () => {
                             )}
                             onChange={(nextVal) => setConfigValue(key, nextVal)}
                           />
+                        </Match>
+
+                        <Match when={field.type === "range"}>
+                          <div class="flex items-center justify-between gap-2">
+                            <label for={`cfg-${key}`} class="text-xs font-medium text-secondary">
+                              {field.label}
+                            </label>
+                            <span class="font-mono-bb text-xs text-main">
+                              {Number(val() ?? field.default ?? 0)}
+                              {field.label.includes("%") || key.toLowerCase().includes("volume")
+                                ? "%"
+                                : ""}
+                            </span>
+                          </div>
+                          <input
+                            id={`cfg-${key}`}
+                            type="range"
+                            class="bb-range"
+                            min={field.min ?? 0}
+                            max={field.max ?? 100}
+                            step={field.step ?? 1}
+                            value={Number(val() ?? field.default ?? 0)}
+                            onInput={(e) => {
+                              const parsed = Number(e.currentTarget.value);
+                              if (!Number.isNaN(parsed)) {
+                                setConfigValue(key, parsed);
+                              }
+                            }}
+                          />
+                        </Match>
+
+                        <Match when={field.type === "audio"}>
+                          <span class="text-xs font-medium text-secondary">{field.label}</span>
+                          <div class="border border-line bg-canvas rounded-control p-2.5 flex flex-col gap-2">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                              <span class="text-main truncate">
+                                {typeof val() === "string" && String(val()).startsWith("/api/uploads/audio-")
+                                  ? `Custom sound (${String(val()).split("/").pop()})`
+                                  : "Default built-in chime"}
+                              </span>
+                              <Show
+                                when={
+                                  typeof val() === "string" &&
+                                  String(val()).startsWith("/api/uploads/audio-")
+                                }
+                              >
+                                <button
+                                  type="button"
+                                  class="text-[11px] text-danger hover:underline shrink-0"
+                                  onClick={() => {
+                                    stopPreviewAudio();
+                                    setConfigValue(key, "");
+                                  }}
+                                >
+                                  Reset to default
+                                </button>
+                              </Show>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                              <label class="bb-btn py-1 px-2.5 text-xs cursor-pointer">
+                                {audioUploadingKey() === key ? "Uploading..." : "Upload sound"}
+                                <input
+                                  type="file"
+                                  accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm,audio/flac,.mp3,.wav,.ogg,.m4a,.webm,.flac"
+                                  class="hidden"
+                                  disabled={audioUploadingKey() !== null}
+                                  onChange={(e) => {
+                                    const file = e.currentTarget.files?.[0];
+                                    e.currentTarget.value = "";
+                                    if (file) void handleAudioUpload(key, file);
+                                  }}
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                class="bb-btn py-1 px-2.5 text-xs"
+                                disabled={audioUploadingKey() !== null}
+                                onClick={() => void handleTestAudio(key)}
+                              >
+                                {audioTestingKey() === key ? "Playing..." : "Test sound"}
+                              </button>
+                            </div>
+                          </div>
                         </Match>
 
                         <Match when={field.type === "number"}>
@@ -403,7 +623,7 @@ export const WidgetSettingsModal: Component = () => {
             <button
               type="button"
               class="bb-btn"
-              onClick={() => board.closeInstanceSettings()}
+              onClick={handleCloseModal}
             >
               Cancel
             </button>

@@ -30,8 +30,39 @@
   overflow-y: auto;
 }
 
+.ghr-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+
 .ghr-cache-note {
   font-size: 10px;
   color: var(--text-tertiary);
   font-family: "JetBrains Mono", monospace;
+}
+
+.ghr-refresh-btn {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--surface-light);
+  color: var(--text-secondary);
+  border-radius: var(--radius-control);
+  padding: 0.16rem 0.5rem;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.ghr-refresh-btn:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--primary-color);
+}
+
+.ghr-refresh-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

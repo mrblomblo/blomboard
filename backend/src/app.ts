@@ -25,7 +25,15 @@ const UPLOAD_MIME_TYPES: Record<string, string> = {
   ".gif": "image/gif",
   ".ico": "image/x-icon",
   ".svg": "image/svg+xml",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+  ".m4a": "audio/mp4",
+  ".webm": "audio/webm",
+  ".flac": "audio/flac",
 };
+
+const AUDIO_UPLOAD_EXTS = new Set([".mp3", ".wav", ".ogg", ".m4a", ".webm", ".flac"]);
 
 export function createApp(deps: AppDependencies): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
@@ -76,6 +84,45 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
 
     if (ext === ".svg") {
       headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'";
+    } else if (AUDIO_UPLOAD_EXTS.has(ext)) {
+      headers["Content-Security-Policy"] = "default-src 'none'";
+      headers["Accept-Ranges"] = "bytes";
+
+      const rangeHeader = c.req.header("range");
+      if (rangeHeader) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+        if (match) {
+          const total = body.length;
+          let start = match[1] ? Number.parseInt(match[1], 10) : 0;
+          let end = match[2] ? Number.parseInt(match[2], 10) : total - 1;
+          if (!match[1] && match[2]) {
+            const suffixLen = Number.parseInt(match[2], 10);
+            start = Math.max(0, total - suffixLen);
+            end = total - 1;
+          }
+          if (
+            Number.isNaN(start) ||
+            Number.isNaN(end) ||
+            start < 0 ||
+            end >= total ||
+            start > end
+          ) {
+            return new Response(null, {
+              status: 416,
+              headers: { "Content-Range": `bytes */${total}` },
+            });
+          }
+          const chunk = body.subarray(start, end + 1);
+          return new Response(chunk, {
+            status: 206,
+            headers: {
+              ...headers,
+              "Content-Range": `bytes ${start}-${end}/${total}`,
+              "Content-Length": String(chunk.length),
+            },
+          });
+        }
+      }
     }
 
     return new Response(body, { status: 200, headers });

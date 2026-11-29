@@ -29,6 +29,7 @@ import {
   updateCustomPreset,
 } from "../db/board.js";
 import { enforceSecureMode, requireAdmin } from "../middleware/auth.js";
+import { cleanupOrphanAudioUploads } from "../services/audioUpload.js";
 import type { AppDependencies, AppEnv } from "../types.js";
 
 export function createBoardRouter(deps: AppDependencies): Hono<AppEnv> {
@@ -288,6 +289,10 @@ export function createBoardRouter(deps: AppDependencies): Hono<AppEnv> {
         id,
       );
 
+    if (patch.config) {
+      cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
+    }
+
     const updated = getWidgetInstance(deps.db.sqlite, id)!;
     return c.json({ instance: updated });
   });
@@ -301,6 +306,7 @@ export function createBoardRouter(deps: AppDependencies): Hono<AppEnv> {
 
     deps.db.sqlite.prepare("DELETE FROM widget_instances WHERE id = ?").run(id);
     markBoardInitialized(deps.db.sqlite);
+    cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
     return c.json({ deleted: true, id });
   });
 
@@ -431,6 +437,7 @@ export function createBoardRouter(deps: AppDependencies): Hono<AppEnv> {
     const preset = parsed.data.preset;
     const instances = applyLayoutPreset(deps.db.sqlite, preset);
     deps.db.updateGeneralSettings({ layoutPreset: preset });
+    cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
 
     return c.json({
       layoutPreset: preset,
@@ -497,6 +504,10 @@ export function createBoardRouter(deps: AppDependencies): Hono<AppEnv> {
       return c.json({ error: "Custom preset not found." }, 404);
     }
 
+    if (parsed.data.overwriteWithCurrent) {
+      cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
+    }
+
     return c.json({ preset: updated, presets: listCustomPresets(deps.db.sqlite) });
   });
 
@@ -511,6 +522,7 @@ export function createBoardRouter(deps: AppDependencies): Hono<AppEnv> {
       gridColumns: result.gridColumns,
       subgridPositioning: result.subgridPositioning,
     });
+    cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
 
     return c.json({
       preset: result.preset,
@@ -525,6 +537,7 @@ export function createBoardRouter(deps: AppDependencies): Hono<AppEnv> {
     if (!deleted) {
       return c.json({ error: "Custom preset not found." }, 404);
     }
+    cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
     return c.json({ deleted: true, id, presets: listCustomPresets(deps.db.sqlite) });
   });
 

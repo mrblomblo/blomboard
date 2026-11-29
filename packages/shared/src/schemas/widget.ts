@@ -23,7 +23,18 @@ export const WidgetConfigOptionSchema = z.union([
 export type WidgetConfigOption = z.infer<typeof WidgetConfigOptionSchema>;
 
 export const WidgetConfigFieldSchema = z.object({
-  type: z.enum(["string", "number", "boolean", "select", "textarea", "url", "secret", "color"]),
+  type: z.enum([
+    "string",
+    "number",
+    "range",
+    "boolean",
+    "select",
+    "textarea",
+    "url",
+    "secret",
+    "color",
+    "audio",
+  ]),
   label: z.string().min(1).max(80),
   description: z.string().max(240).optional(),
   default: z.union([z.string(), z.number(), z.boolean()]).optional(),

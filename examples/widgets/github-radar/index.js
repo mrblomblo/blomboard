@@ -44,7 +44,7 @@ export function mount(container, sdk) {
   let cacheHeader = "";
   let requestSeq = 0;
 
-  async function loadData() {
+  async function loadData(bypassCache = false) {
     if (destroyed) return;
     if (!repoSlug) {
       loading = false;
@@ -65,7 +65,7 @@ export function mount(container, sdk) {
       const tasks = [];
       if (wantStats) {
         tasks.push(
-          sdk.proxyFetch("repo", { pathSuffix: repoSlug }).then(async (res) => {
+          sdk.proxyFetch("repo", { pathSuffix: repoSlug, bypassCache }).then(async (res) => {
             cacheHeader = res.headers.get("x-blomboard-cache") || "";
             const body = await res.json().catch(() => null);
             if (!res.ok) {
@@ -88,6 +88,7 @@ export function mount(container, sdk) {
             .proxyFetch("releases", {
               pathSuffix: `${repoSlug}/releases`,
               query: { per_page: releaseLimit },
+              bypassCache,
             })
             .then(async (res) => {
               const body = await res.json().catch(() => null);
@@ -248,11 +249,24 @@ export function mount(container, sdk) {
 
   function render() {
     if (destroyed) return;
-    const footer = cacheHeader ? document.createElement("span") : undefined;
-    if (footer) {
-      footer.className = "ghr-cache-note";
-      footer.textContent = `Proxy cache: ${cacheHeader}`;
+    const footer = document.createElement("div");
+    footer.className = "ghr-footer";
+
+    if (cacheHeader) {
+      const cacheNote = document.createElement("span");
+      cacheNote.className = "ghr-cache-note";
+      cacheNote.textContent = `Proxy cache: ${cacheHeader}`;
+      footer.appendChild(cacheNote);
     }
+
+    const refreshBtn = document.createElement("button");
+    refreshBtn.type = "button";
+    refreshBtn.className = "ghr-refresh-btn";
+    refreshBtn.disabled = loading;
+    refreshBtn.textContent = loading ? "Refreshing..." : "Refresh";
+    refreshBtn.title = "Bypass proxy cache and fetch fresh GitHub data";
+    refreshBtn.onclick = () => void loadData(true);
+    footer.appendChild(refreshBtn);
 
     container.replaceChildren(
       sdk.ui.WidgetShell({
@@ -263,7 +277,7 @@ export function mount(container, sdk) {
             ? sdk.ui.Badge({ text: repoData.language.slice(0, 24), tone: "info" })
             : undefined,
         frameless: sdk.frameless(),
-        onRefresh: () => void loadData(),
+        onRefresh: () => void loadData(false),
         content: renderBody(),
         footer,
       }),

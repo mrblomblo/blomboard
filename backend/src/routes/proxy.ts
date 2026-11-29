@@ -60,12 +60,13 @@ export function createProxyRouter(
     }
 
     const canCache = rule.method === "GET" && rule.cacheTtlSeconds > 0;
+    const forceRefresh = reqUrl.searchParams.get("__refresh") === "1";
     const cacheKey = canCache
       ? `proxy:${instanceId}:${ruleId}:${crypto.createHash("sha256").update(targetUrl.toString()).digest("hex").slice(0, 24)}`
       : "";
     const now = Date.now();
 
-    if (canCache) {
+    if (canCache && !forceRefresh) {
       const cached = deps.db.sqlite
         .prepare("SELECT status_code, content_type, body, expires_at FROM http_cache WHERE cache_key = ?")
         .get(cacheKey) as

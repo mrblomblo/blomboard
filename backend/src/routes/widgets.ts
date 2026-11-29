@@ -16,6 +16,7 @@ import {
   listWidgetRegistry,
 } from "../db/board.js";
 import { enforceSecureMode, requireAdmin } from "../middleware/auth.js";
+import { cleanupOrphanAudioUploads, saveAudioBuffer } from "../services/audioUpload.js";
 import { resolveBuiltinPackageAssetPath } from "../services/builtinPackages.js";
 import { validateProxyUrl } from "../services/ssrf.js";
 import {
@@ -98,6 +99,39 @@ export function createWidgetsRouter(
     }
 
     return new Response(body, { status: 200, headers });
+  });
+
+  // Widget audio file upload & orphan cleanup
+  router.post("/upload-audio", requireAdmin(deps), async (c) => {
+    let formData: FormData;
+    try {
+      formData = await c.req.formData();
+    } catch {
+      return c.json({ error: "Expected multipart form data with a 'file' field." }, 400);
+    }
+
+    const file = formData.get("file");
+    if (!(file instanceof File)) {
+      return c.json({ error: "Audio file is required." }, 400);
+    }
+
+    try {
+      // Sweep abandoned unsaved draft audio uploads older than 60s
+      cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir, { minAgeMs: 60_000 });
+      const buf = Buffer.from(await file.arrayBuffer());
+      const saved = saveAudioBuffer(deps.config.uploadsDir, buf);
+      return c.json(saved, 201);
+    } catch (err) {
+      return c.json(
+        { error: err instanceof Error ? err.message : "Failed to upload audio file." },
+        400,
+      );
+    }
+  });
+
+  router.post("/uploads/cleanup", requireAdmin(deps), (c) => {
+    const deleted = cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
+    return c.json({ deleted });
   });
 
   // Flow 1: .zip Package Upload
@@ -561,6 +595,7 @@ export function createWidgetsRouter(
       if (!deleted) {
         return c.json({ error: "Widget not found." }, 404);
       }
+      cleanupOrphanAudioUploads(deps.db.sqlite, deps.config.uploadsDir);
       return c.json({
         deleted: true,
         id,

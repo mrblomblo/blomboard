@@ -155,6 +155,7 @@ export const WidgetCodeEditorModal: Component<WidgetCodeEditorModalProps> = (pro
             }
           }
           if (options?.pathSuffix) params.set("__path", options.pathSuffix);
+          if (options?.bypassCache) params.set("__refresh", "1");
           const qs = params.toString();
           const hasBody = options?.body !== undefined && method !== "GET";
           return fetch(
