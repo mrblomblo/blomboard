@@ -364,9 +364,18 @@ export const OmniboxWidget: Component<CoreWidgetProps> = (props) => {
       }
     };
 
+    const onFocusRequest = () => {
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    };
+
     window.addEventListener("keydown", onGlobalKeyDown);
+    window.addEventListener("blomboard:focus-omnibox", onFocusRequest);
     return () => {
       window.removeEventListener("keydown", onGlobalKeyDown);
+      window.removeEventListener("blomboard:focus-omnibox", onFocusRequest);
       window.clearTimeout(copyResetTimer);
       window.clearTimeout(acDebounceTimer);
       acAbort?.abort();

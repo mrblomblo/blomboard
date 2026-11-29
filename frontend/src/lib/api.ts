@@ -9,6 +9,7 @@ import type {
   CreateCustomPresetRequest,
   CreateNoCodeWidgetRequest,
   CreateSearchEngineRequest,
+  CreateThemeRequest,
   CreateWidgetInstance,
   CurrencyProviderConfig,
   CurrencyRatesPayload,
@@ -28,6 +29,7 @@ import type {
   SearchEngine,
   TestNoCodeEndpointRequest,
   ThemeDefinition,
+  ThemeImportRequest,
   UpdateBookmarkRequest,
   UpdateCategoryRequest,
   UpdateCurrencyProviderConfigRequest,
@@ -36,6 +38,7 @@ import type {
   UpdateNoteRequest,
   UpdateSearchAutocompleteConfigRequest,
   UpdateSearchEngineRequest,
+  UpdateThemeRequest,
   UpdateWidgetInstance,
   WeatherPayload,
   WidgetFilesPayload,
@@ -144,6 +147,79 @@ export const api = {
     return apiFetch<SettingsResponse>("/api/settings", {
       method: "PATCH",
       body: JSON.stringify(patch),
+    });
+  },
+
+  // Custom Themes (Phase 6)
+  listThemes(): Promise<{ themes: ThemeDefinition[] }> {
+    return apiFetch<{ themes: ThemeDefinition[] }>("/api/themes");
+  },
+
+  createTheme(
+    payload: CreateThemeRequest,
+  ): Promise<{ theme: ThemeDefinition; themes: ThemeDefinition[] }> {
+    return apiFetch("/api/themes", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateTheme(
+    id: string,
+    patch: UpdateThemeRequest,
+  ): Promise<{ theme: ThemeDefinition; themes: ThemeDefinition[] }> {
+    return apiFetch(`/api/themes/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    });
+  },
+
+  deleteTheme(
+    id: string,
+  ): Promise<{ deleted: true; id: string; themes: ThemeDefinition[]; settings: GeneralSettings }> {
+    return apiFetch(`/api/themes/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  },
+
+  importTheme(
+    payload: ThemeImportRequest,
+  ): Promise<{ theme: ThemeDefinition; themes: ThemeDefinition[] }> {
+    return apiFetch("/api/themes/import", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  // Wallpapers & Backup / Restore (Phase 6)
+  uploadWallpaper(
+    file: File,
+  ): Promise<{ wallpaperPath: string; filename: string; bytes: number }> {
+    const fd = new FormData();
+    fd.append("file", file);
+    return apiFetch("/api/system/wallpaper", {
+      method: "POST",
+      body: fd,
+    });
+  },
+
+  cleanupOrphanWallpapers(): Promise<{ deleted: number }> {
+    return apiFetch("/api/system/wallpaper/cleanup", {
+      method: "POST",
+    });
+  },
+
+  restoreBackup(file: File): Promise<{
+    restored: true;
+    summary: { schemaVersion: number; uploadsRestored: number; widgetFilesRestored: number };
+    settings: GeneralSettings;
+    themes: ThemeDefinition[];
+  }> {
+    const fd = new FormData();
+    fd.append("file", file);
+    return apiFetch("/api/system/restore", {
+      method: "POST",
+      body: fd,
     });
   },
 

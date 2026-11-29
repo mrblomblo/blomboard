@@ -11,6 +11,8 @@ import { createNotesRouter } from "./routes/notes.js";
 import { createProxyRouter } from "./routes/proxy.js";
 import { createSearchRouter } from "./routes/search.js";
 import { createSettingsRouter } from "./routes/settings.js";
+import { createSystemRouter } from "./routes/system.js";
+import { createThemesRouter } from "./routes/themes.js";
 import { createUtilitiesRouter } from "./routes/utilities.js";
 import { createWidgetsRouter } from "./routes/widgets.js";
 import type { AppDependencies, AppEnv } from "./types.js";
@@ -130,6 +132,8 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
 
   app.route("/api/auth", createAuthRouter(deps));
   app.route("/api/settings", createSettingsRouter(deps));
+  app.route("/api/themes", createThemesRouter(deps));
+  app.route("/api/system", createSystemRouter(deps, APP_VERSION));
   app.route("/api/board", createBoardRouter(deps));
   app.route("/api/widgets/instances", createProxyRouter(deps));
   app.route("/api/widgets", createWidgetsRouter(deps));

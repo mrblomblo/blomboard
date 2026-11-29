@@ -6,6 +6,7 @@ import { openDatabase } from "./db/connection.js";
 import { loadOrCreateSecretKey } from "./db/crypto.js";
 import { cleanupOrphanAudioUploads } from "./services/audioUpload.js";
 import { cleanupOrphanUploads } from "./services/favicon.js";
+import { cleanupOrphanWallpapers } from "./services/wallpaper.js";
 
 function main(): void {
   const config = loadConfig();
@@ -25,6 +26,7 @@ function main(): void {
   if (!config.demoMode) {
     cleanupOrphanUploads(db.sqlite, config.uploadsDir);
     cleanupOrphanAudioUploads(db.sqlite, config.uploadsDir);
+    cleanupOrphanWallpapers(db.sqlite, config.uploadsDir);
   }
 
   if (config.demoMode && !db.isOnboarded()) {

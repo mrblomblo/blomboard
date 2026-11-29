@@ -11,6 +11,7 @@ import {
   type LayoutPreset,
   type SearchAutocompleteConfig,
   type SearchEngine,
+  type ThemeDefinition,
 } from "@blomboard/shared";
 import { createEffect, createSignal, For, Match, Show, Switch, type Component } from "solid-js";
 import { api } from "../../lib/api";
@@ -20,9 +21,20 @@ import { useBoard } from "../../stores/boardStore";
 import { useStartpage } from "../../stores/startpageStore";
 import { CustomSelect } from "../ui/CustomSelect";
 import { Dialog } from "../ui/Dialog";
+import { AppearanceExtrasSection } from "./AppearanceExtrasSection";
+import { BackupRestoreSection } from "./BackupRestoreSection";
+import { KeybindingsTab } from "./KeybindingsTab";
+import { ThemeEditorModal, type ThemeEditorSeed } from "./ThemeEditorModal";
 import { WidgetManagerTab } from "./WidgetManagerTab";
 
-type SettingsTab = "appearance" | "layout" | "widgets" | "bookmarks" | "search" | "account";
+type SettingsTab =
+  | "appearance"
+  | "layout"
+  | "widgets"
+  | "bookmarks"
+  | "search"
+  | "keybindings"
+  | "account";
 
 const PRESET_OPTIONS: Array<{ id: LayoutPreset; title: string; desc: string }> = [
   {
@@ -54,6 +66,8 @@ export const SettingsModal: Component = () => {
 
   // Appearance
   const [radiusDraft, setRadiusDraft] = createSignal<number | null>(null);
+  const [themeEditorOpen, setThemeEditorOpen] = createSignal(false);
+  const [themeEditorSeed, setThemeEditorSeed] = createSignal<ThemeEditorSeed | null>(null);
 
   // Layout
   const [confirmPreset, setConfirmPreset] = createSignal<LayoutPreset | null>(null);
@@ -109,6 +123,7 @@ export const SettingsModal: Component = () => {
           initialTab === "widgets" ||
           initialTab === "bookmarks" ||
           initialTab === "search" ||
+          initialTab === "keybindings" ||
           initialTab === "account")
       ) {
         setTab(initialTab);
@@ -471,13 +486,88 @@ export const SettingsModal: Component = () => {
     }
   }
 
+  function openCreateTheme(source?: ThemeDefinition): void {
+    const base = source ?? app.state.themes.find((t) => t.id === app.activeTheme().id) ?? app.state.themes[0];
+    if (!base) return;
+    setThemeEditorSeed({
+      mode: "create",
+      name: source ? `${source.name} (Custom)` : "Custom Theme",
+      colorMode: base.mode,
+      variables: { ...base.variables },
+    });
+    setThemeEditorOpen(true);
+  }
+
+  function openEditTheme(theme: ThemeDefinition): void {
+    if (theme.isBuiltin) return;
+    setThemeEditorSeed({
+      mode: "edit",
+      editingId: theme.id,
+      name: theme.name,
+      colorMode: theme.mode,
+      variables: { ...theme.variables },
+    });
+    setThemeEditorOpen(true);
+  }
+
+  function exportThemeJson(theme: ThemeDefinition): void {
+    const payload = {
+      name: theme.name,
+      mode: theme.mode,
+      variables: theme.variables,
+    };
+    const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${theme.id}.theme.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleImportThemeFile(file: File): Promise<void> {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const raw = JSON.parse(await file.text());
+      const res = await api.importTheme(raw);
+      app.setThemes(res.themes);
+      await app.updateSettings({ activeThemeId: res.theme.id });
+      setNotice(`Imported and applied theme "${res.theme.name}".`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to import theme JSON.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteTheme(theme: ThemeDefinition): Promise<void> {
+    if (theme.isBuiltin) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.deleteTheme(theme.id);
+      app.setSettingsAndThemes(res.settings, res.themes);
+      setNotice(`Deleted theme "${theme.name}".`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete theme.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const tabs: Array<{ id: SettingsTab; label: string }> = [
     { id: "appearance", label: "Appearance" },
     { id: "layout", label: "Layout & Grid" },
     { id: "widgets", label: "Widgets" },
     { id: "bookmarks", label: "Bookmarks" },
     { id: "search", label: "Search & Currency" },
-    { id: "account", label: "Security & Account" },
+    { id: "keybindings", label: "Keybindings" },
+    { id: "account", label: "System & Account" },
   ];
 
   return (
@@ -538,24 +628,52 @@ export const SettingsModal: Component = () => {
             <div class="flex flex-col gap-5">
               {/* Theme */}
               <div class="flex flex-col gap-2">
-                <span class="text-xs font-medium text-secondary">Theme</span>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-secondary">Theme</span>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy()}
+                      class="bb-btn py-1 px-2.5 text-xs"
+                      onClick={() => openCreateTheme()}
+                    >
+                      + New theme
+                    </button>
+                    <label class="bb-btn py-1 px-2.5 text-xs cursor-pointer">
+                      Import JSON
+                      <input
+                        type="file"
+                        accept=".json,application/json"
+                        class="hidden"
+                        disabled={busy()}
+                        onChange={(e) => {
+                          const file = e.currentTarget.files?.[0];
+                          e.currentTarget.value = "";
+                          if (file) void handleImportThemeFile(file);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <For each={app.state.themes}>
                     {(theme) => {
                       const isSelected = () => app.activeTheme().id === theme.id;
                       return (
-                        <button
-                          type="button"
-                          disabled={busy()}
-                          onClick={() => void selectTheme(theme.id)}
+                        <div
                           class={[
-                            "flex items-center justify-between gap-2 border px-3 py-2 text-left text-xs rounded-control transition-colors",
+                            "flex items-center justify-between gap-2 border px-3 py-2 text-xs rounded-control transition-colors",
                             isSelected()
                               ? "border-primary bg-surface-light text-main font-medium"
                               : "border-line bg-canvas text-secondary hover:text-main",
                           ]}
                         >
-                          <span class="flex items-center gap-2.5 min-w-0">
+                          <button
+                            type="button"
+                            disabled={busy()}
+                            onClick={() => void selectTheme(theme.id)}
+                            class="flex items-center gap-2.5 min-w-0 flex-1 text-left bg-transparent border-0 p-0 cursor-pointer text-inherit"
+                          >
                             <span
                               class="inline-flex w-4 h-4 shrink-0 border border-line rounded-sm-bb overflow-hidden"
                               style={{ "background-color": theme.variables.background }}
@@ -566,11 +684,52 @@ export const SettingsModal: Component = () => {
                               />
                             </span>
                             <span class="truncate">{theme.name}</span>
-                          </span>
-                          <span class="text-[11px] text-tertiary capitalize shrink-0">
-                            {theme.mode}
-                          </span>
-                        </button>
+                            <span class="text-[10px] text-tertiary capitalize shrink-0">
+                              {theme.mode}
+                            </span>
+                          </button>
+
+                          <div class="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              disabled={busy()}
+                              title="Clone into a custom theme"
+                              class="text-[10px] px-1.5 py-0.5 rounded-sm border border-line bg-surface hover:border-primary text-secondary hover:text-main"
+                              onClick={() => openCreateTheme(theme)}
+                            >
+                              Clone
+                            </button>
+                            <Show when={!theme.isBuiltin}>
+                              <button
+                                type="button"
+                                disabled={busy()}
+                                title="Edit custom theme"
+                                class="text-[10px] px-1.5 py-0.5 rounded-sm border border-line bg-surface hover:border-primary text-secondary hover:text-main"
+                                onClick={() => openEditTheme(theme)}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy()}
+                                title="Export theme JSON"
+                                class="text-[10px] px-1.5 py-0.5 rounded-sm border border-line bg-surface hover:border-primary text-secondary hover:text-main"
+                                onClick={() => exportThemeJson(theme)}
+                              >
+                                JSON
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy()}
+                                title="Delete custom theme"
+                                class="text-[10px] px-1.5 py-0.5 rounded-sm border border-line bg-surface hover:border-danger text-danger"
+                                onClick={() => void handleDeleteTheme(theme)}
+                              >
+                                ×
+                              </button>
+                            </Show>
+                          </div>
+                        </div>
                       );
                     }}
                   </For>
@@ -622,6 +781,8 @@ export const SettingsModal: Component = () => {
                   </For>
                 </div>
               </div>
+
+              <AppearanceExtrasSection />
             </div>
           </Match>
 
@@ -1748,6 +1909,8 @@ export const SettingsModal: Component = () => {
                 </span>
               </label>
 
+              <BackupRestoreSection />
+
               <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
                 <div class="text-xs text-secondary">
                   Signed in as <strong class="text-main">{app.state.auth?.username}</strong>
@@ -1764,12 +1927,31 @@ export const SettingsModal: Component = () => {
             </div>
           </Match>
 
+          {/* Keybindings Tab */}
+          <Match when={tab() === "keybindings"}>
+            <KeybindingsTab />
+          </Match>
+
           {/* Widgets Manager Tab */}
           <Match when={tab() === "widgets"}>
             <WidgetManagerTab />
           </Match>
         </Switch>
       </div>
+
+      <ThemeEditorModal
+        open={themeEditorOpen()}
+        seed={themeEditorSeed()}
+        onClose={() => setThemeEditorOpen(false)}
+        onSaved={(theme, themes, activate) => {
+          app.setThemes(themes);
+          setThemeEditorOpen(false);
+          if (activate) {
+            void app.updateSettings({ activeThemeId: theme.id });
+          }
+          setNotice(`Saved custom theme "${theme.name}".`);
+        }}
+      />
     </Dialog>
   );
 };

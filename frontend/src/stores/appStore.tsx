@@ -1,5 +1,7 @@
 import {
   BUILTIN_THEMES,
+  DEFAULT_KEYBINDINGS,
+  DEFAULT_WALLPAPER,
   type AuthStatus,
   type GeneralSettings,
   type LoginRequest,
@@ -18,7 +20,7 @@ import {
   type ParentComponent,
 } from "solid-js";
 import { api, ApiError } from "../lib/api";
-import { applyThemeToDocument, resolveActiveTheme } from "../lib/theme";
+import { applyCustomCss, applyThemeToDocument, resolveActiveTheme } from "../lib/theme";
 
 export interface AppState {
   loading: boolean;
@@ -38,6 +40,8 @@ export interface AppContextValue {
   submitLogin(payload: LoginRequest): Promise<void>;
   signOut(): Promise<void>;
   updateSettings(patch: UpdateGeneralSettings): Promise<void>;
+  setThemes(themes: ThemeDefinition[]): void;
+  setSettingsAndThemes(settings: GeneralSettings, themes: ThemeDefinition[]): void;
   openLoginModal(): void;
   closeLoginModal(): void;
 }
@@ -52,6 +56,9 @@ const DEFAULT_SETTINGS: GeneralSettings = {
   bookmarkSortMode: "manual",
   timezone: "",
   layoutPreset: "minimal",
+  wallpaper: { ...DEFAULT_WALLPAPER },
+  customCss: "",
+  keybindings: { ...DEFAULT_KEYBINDINGS },
 };
 
 export const AppContext = createContext<AppContextValue>();
@@ -86,11 +93,13 @@ export const AppProvider: ParentComponent = (props) => {
       activeThemeId: state.settings.activeThemeId,
       borderRadius: state.settings.borderRadius,
       themes: state.themes,
+      customCss: state.settings.customCss,
       title: state.auth?.siteTitle ?? state.settings.siteTitle,
     }),
-    ({ loaded, activeThemeId, borderRadius, themes, title }) => {
+    ({ loaded, activeThemeId, borderRadius, themes, customCss, title }) => {
       if (loaded) {
         applyThemeToDocument(activeThemeId, themes, borderRadius, true);
+        applyCustomCss(customCss ?? "");
       }
       document.title = title || "Blomboard";
     },
@@ -184,6 +193,25 @@ export const AppProvider: ParentComponent = (props) => {
     });
   }
 
+  function setThemes(themes: ThemeDefinition[]): void {
+    setState((s) => {
+      s.themes = themes;
+    });
+  }
+
+  function setSettingsAndThemes(settings: GeneralSettings, themes: ThemeDefinition[]): void {
+    setState((s) => {
+      s.settings = settings;
+      s.themes = themes;
+      s.settingsLoaded = true;
+      if (s.auth) {
+        s.auth.secureMode = settings.secureMode;
+        s.auth.siteTitle = settings.siteTitle;
+        s.auth.layoutPreset = settings.layoutPreset;
+      }
+    });
+  }
+
   function openLoginModal(): void {
     setState((s) => {
       s.loginModalOpen = true;
@@ -204,6 +232,8 @@ export const AppProvider: ParentComponent = (props) => {
     submitLogin,
     signOut,
     updateSettings,
+    setThemes,
+    setSettingsAndThemes,
     openLoginModal,
     closeLoginModal,
   };

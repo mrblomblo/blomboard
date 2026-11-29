@@ -117,3 +117,42 @@ export function applyThemeToDocument(
 
   return resolved;
 }
+
+/**
+ * Applies theme variables directly to the document without persisting cache (used for live Theme Editor preview).
+ */
+export function applyThemeVariablesPreview(
+  variables: ThemeVariables,
+  mode: "light" | "dark",
+  borderRadius = 0,
+): void {
+  const root = document.documentElement;
+  const clampedRadius = Math.max(0, Math.min(24, Math.round(borderRadius)));
+  root.setAttribute("data-color-mode", mode);
+  root.style.setProperty("--radius-base", `${clampedRadius}px`);
+  for (const [key, cssVar] of Object.entries(CSS_VAR_MAP) as Array<[keyof ThemeVariables, string]>) {
+    root.style.setProperty(cssVar, variables[key]);
+  }
+  updateDocumentFavicon(variables, clampedRadius);
+}
+
+const CUSTOM_CSS_EL_ID = "blomboard-custom-css";
+
+/**
+ * Injects or updates admin-defined Custom CSS inside a dedicated <style> element.
+ */
+export function applyCustomCss(css: string): void {
+  if (typeof document === "undefined") return;
+  const trimmed = css.trim();
+  let el = document.getElementById(CUSTOM_CSS_EL_ID) as HTMLStyleElement | null;
+  if (!trimmed) {
+    el?.remove();
+    return;
+  }
+  if (!el) {
+    el = document.createElement("style");
+    el.id = CUSTOM_CSS_EL_ID;
+    document.head.appendChild(el);
+  }
+  el.textContent = trimmed;
+}

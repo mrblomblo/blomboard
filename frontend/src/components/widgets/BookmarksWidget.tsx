@@ -1,5 +1,5 @@
 import type { Bookmark, Category } from "@blomboard/shared";
-import { createMemo, createSignal, For, Show, type Component } from "solid-js";
+import { createMemo, createSignal, For, onSettled, Show, type Component } from "solid-js";
 import { useApp } from "../../stores/appStore";
 import { useStartpage } from "../../stores/startpageStore";
 import type { CoreWidgetProps } from "./ClockWidget";
@@ -21,6 +21,14 @@ export const BookmarksWidget: Component<CoreWidgetProps> = (props) => {
   const [showHidden, setShowHidden] = createSignal(false);
   const [draggingBookmarkId, setDraggingBookmarkId] = createSignal<string | null>(null);
   const [draggingCategoryId, setDraggingCategoryId] = createSignal<string | null>(null);
+
+  onSettled(() => {
+    const onToggleFavorites = () => {
+      setLocalFavoritesOnly((prev) => !(prev ?? Boolean(props.instance.config.favoritesOnly)));
+    };
+    window.addEventListener("blomboard:toggle-favorites", onToggleFavorites);
+    return () => window.removeEventListener("blomboard:toggle-favorites", onToggleFavorites);
+  });
 
   const cfg = () => props.instance.config;
   const frameless = () => props.manifest.supportsFrameless && props.instance.frameless;

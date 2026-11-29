@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { UpdateGeneralSettingsSchema } from "@blomboard/shared";
 import { enforceSecureMode, requireAdmin } from "../middleware/auth.js";
+import { cleanupOrphanWallpapers } from "../services/wallpaper.js";
 import type { AppDependencies, AppEnv } from "../types.js";
 
 export function createSettingsRouter(deps: AppDependencies): Hono<AppEnv> {
@@ -33,6 +34,9 @@ export function createSettingsRouter(deps: AppDependencies): Hono<AppEnv> {
     }
 
     const updated = deps.db.updateGeneralSettings(parsed.data);
+    if (parsed.data.wallpaper) {
+      cleanupOrphanWallpapers(deps.db.sqlite, deps.config.uploadsDir);
+    }
     return c.json({
       settings: updated,
       themes: deps.db.listThemes(),

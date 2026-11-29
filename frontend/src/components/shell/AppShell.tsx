@@ -1,7 +1,8 @@
-import { onSettled, Show, type Component } from "solid-js";
+import { createMemo, onSettled, Show, type Component } from "solid-js";
+import { hasShortcutModifier, matchesShortcut } from "../../lib/shortcuts";
 import { useApp } from "../../stores/appStore";
 import { BoardProvider, useBoard } from "../../stores/boardStore";
-import { StartpageProvider } from "../../stores/startpageStore";
+import { StartpageProvider, useStartpage } from "../../stores/startpageStore";
 import { SettingsModal } from "../admin/SettingsModal";
 import { WidgetPickerModal } from "../admin/WidgetPickerModal";
 import { WidgetSettingsModal } from "../admin/WidgetSettingsModal";
@@ -23,26 +24,99 @@ function isTypingTarget(target: EventTarget | null): boolean {
 const BoardWorkspace: Component = () => {
   const app = useApp();
   const board = useBoard();
+  const startpage = useStartpage();
+
+  const wallpaperStyle = createMemo(() => {
+    const wp = app.state.settings.wallpaper;
+    if (!wp || wp.type === "none" || !wp.value.trim()) return null;
+    const raw = wp.value.trim();
+
+    let backgroundImage = "";
+    if (wp.type === "upload" && raw.startsWith("/api/uploads/wallpaper-")) {
+      backgroundImage = `url("${raw}")`;
+    } else if (wp.type === "url" && /^https?:\/\//i.test(raw)) {
+      backgroundImage = `url("${raw.replaceAll('"', '\\"')}")`;
+    } else {
+      return null;
+    }
+
+    return {
+      backgroundImage,
+      filter: wp.blurPx > 0 ? `blur(${wp.blurPx}px)` : undefined,
+      dimOpacity: Math.max(0, Math.min(0.85, wp.dimOpacity ?? 0.35)),
+    };
+  });
 
   onSettled(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return;
       if (
         app.state.loginModalOpen ||
         board.state.pickerOpen ||
         board.state.settingsOpen ||
-        board.state.editingInstanceId !== null
+        board.state.editingInstanceId !== null ||
+        startpage.state.bookmarkModalOpen
       ) {
         return;
       }
 
-      if (e.key === "e" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const typing = isTypingTarget(e.target);
+      const kb = app.state.settings.keybindings;
+      const canTrigger = (combo: string) =>
+        matchesShortcut(e, combo) && (!typing || hasShortcutModifier(combo));
+
+      if (canTrigger(kb.focusOmnibox)) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.dispatchEvent(new CustomEvent("blomboard:focus-omnibox"));
+        return;
+      }
+
+      if (canTrigger(kb.toggleEditMode)) {
         if (app.state.auth?.authenticated) {
           e.preventDefault();
+          e.stopPropagation();
           board.toggleEditMode();
         }
         return;
       }
+
+      if (canTrigger(kb.openSettings)) {
+        if (app.state.auth?.authenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          board.openSettings();
+        }
+        return;
+      }
+
+      if (canTrigger(kb.openWidgetPicker)) {
+        if (app.state.auth?.authenticated) {
+          e.preventDefault();
+          e.stopPropagation();
+          board.openPicker();
+        }
+        return;
+      }
+
+      if (canTrigger(kb.toggleAuth)) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (app.state.auth?.authenticated) {
+          board.openSettings("account");
+        } else if (!app.state.auth?.demoMode) {
+          app.openLoginModal();
+        }
+        return;
+      }
+
+      if (canTrigger(kb.toggleFavoritesOnly)) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.dispatchEvent(new CustomEvent("blomboard:toggle-favorites"));
+        return;
+      }
+
+      if (typing) return;
 
       if (board.state.editMode && (e.ctrlKey || e.metaKey)) {
         const lower = e.key.toLowerCase();
@@ -56,8 +130,8 @@ const BoardWorkspace: Component = () => {
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   });
 
   return (
@@ -67,6 +141,28 @@ const BoardWorkspace: Component = () => {
         { "bb-canvas-grid": board.state.editMode },
       ]}
     >
+      <Show when={wallpaperStyle()}>
+        {(wp) => (
+          <div class="bb-wallpaper-layer" aria-hidden="true">
+            <div
+              class="bb-wallpaper-media"
+              style={{
+                "background-image": wp().backgroundImage,
+                filter: wp().filter,
+              }}
+            />
+            <Show when={wp().dimOpacity > 0}>
+              <div
+                class="bb-wallpaper-dim"
+                style={{
+                  "background-color": `rgba(0, 0, 0, ${wp().dimOpacity})`,
+                }}
+              />
+            </Show>
+          </div>
+        )}
+      </Show>
+
       {/* Edit Mode floating popover toolbar */}
       <Show when={board.state.editMode}>
         <header class="fixed top-3 left-1/2 -translate-x-1/2 z-40 px-3 pointer-events-none max-w-full">
@@ -137,7 +233,7 @@ const BoardWorkspace: Component = () => {
       </Show>
 
       {/* Main Bento Grid canvas */}
-      <main class="flex-1 flex flex-col px-4 sm:px-6 pt-8 pb-20">
+      <main class="relative z-10 flex-1 flex flex-col px-4 sm:px-6 pt-8 pb-20">
         <Show when={board.state.error}>
           {(msg) => (
             <div
