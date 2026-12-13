@@ -123,7 +123,9 @@ export function readZipEntries(
     if (!safeName) continue;
 
     if (uncompressedSize > maxEntryBytes) {
-      throw new Error(`ZIP entry '${safeName}' exceeds per-file size limit.`);
+      throw new Error(
+        `ZIP entry '${safeName}' exceeds per-file size limit (${Math.max(1, Math.round(maxEntryBytes / 1024 / 1024))} MB).`,
+      );
     }
 
     if (lfhOffset + 30 > buffer.length || buffer.readUInt32LE(lfhOffset) !== LFH_SIG) {

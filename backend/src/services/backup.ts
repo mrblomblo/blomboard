@@ -94,6 +94,16 @@ export function createBackupZip(
     const escapedPath = snapshotPath.replaceAll("'", "''");
     db.sqlite.exec(`VACUUM INTO '${escapedPath}';`);
 
+    // Strip ephemeral http_cache from the backup snapshot so cached thumbnails do not bloat backups
+    const snapshotDb = new DatabaseSync(snapshotPath);
+    try {
+      snapshotDb.exec("DELETE FROM http_cache; VACUUM;");
+    } catch {
+      // Ignore if http_cache does not exist
+    } finally {
+      snapshotDb.close();
+    }
+
     const dbBytes = readFileSync(snapshotPath);
     const schemaRow = db.sqlite
       .prepare("SELECT COALESCE(MAX(version), 0) AS version FROM schema_migrations")
@@ -148,10 +158,10 @@ export function restoreBackupZip(
   zipBuffer: Buffer,
 ): RestoreSummary {
   const entries = readZipEntries(zipBuffer, {
-    maxArchiveBytes: 64 * 1024 * 1024,
-    maxEntries: 5000,
-    maxEntryBytes: 32 * 1024 * 1024,
-    maxTotalBytes: 128 * 1024 * 1024,
+    maxArchiveBytes: 512 * 1024 * 1024,
+    maxEntries: 10000,
+    maxEntryBytes: 512 * 1024 * 1024,
+    maxTotalBytes: 1024 * 1024 * 1024,
   });
 
   const dbEntry = entries.find((e) => e.name === "blomboard.db");
@@ -208,6 +218,21 @@ export function restoreBackupZip(
       }
     } finally {
       probe.close();
+    }
+
+    // Reclaim any bloated ephemeral http_cache from older backups before swapping into live DB
+    const compactStaging = new DatabaseSync(stagingDbPath);
+    try {
+      const countRow = compactStaging
+        .prepare("SELECT COUNT(*) AS cnt FROM http_cache")
+        .get() as { cnt: number } | undefined;
+      if ((countRow?.cnt ?? 0) > 0) {
+        compactStaging.exec("DELETE FROM http_cache; VACUUM;");
+      }
+    } catch {
+      // Ignore if http_cache is absent in backup
+    } finally {
+      compactStaging.close();
     }
 
     // Collect validated uploads & custom widget files from archive

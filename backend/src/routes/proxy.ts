@@ -11,6 +11,25 @@ import type { AppDependencies, AppEnv } from "../types.js";
 
 const PROXY_TIMEOUT_MS = 8000;
 const MAX_CACHE_BODY_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_HTTP_CACHE_ENTRIES = 150;
+let proxyCacheWrites = 0;
+
+export function pruneHttpCache(db: AppDependencies["db"]["sqlite"], now = Date.now()): number {
+  const expired = db
+    .prepare("DELETE FROM http_cache WHERE expires_at <= ?")
+    .run(now);
+  const overflow = db
+    .prepare(`
+      DELETE FROM http_cache
+      WHERE cache_key IN (
+        SELECT cache_key FROM http_cache
+        ORDER BY fetched_at DESC
+        LIMIT -1 OFFSET ?
+      )
+    `)
+    .run(MAX_HTTP_CACHE_ENTRIES);
+  return Number(expired.changes) + Number(overflow.changes);
+}
 
 export interface ProxyRouterOptions {
   fetcher?: typeof fetch;
@@ -156,6 +175,15 @@ export function createProxyRouter(
             now,
             now + rule.cacheTtlSeconds * 1000,
           );
+        proxyCacheWrites += 1;
+        if (proxyCacheWrites >= 20) {
+          proxyCacheWrites = 0;
+          try {
+            pruneHttpCache(deps.db.sqlite, now);
+          } catch {
+            // Best-effort cache pruning
+          }
+        }
       }
 
       const responseHeaders: Record<string, string> = {

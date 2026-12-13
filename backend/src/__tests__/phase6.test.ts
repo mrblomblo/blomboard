@@ -273,6 +273,14 @@ describe("Phase 6: Custom themes, wallpapers, custom CSS, keybindings, and WAL b
     });
     assert.equal(widgetRes.status, 200);
 
+    // Seed a large ephemeral http_cache BLOB to verify backup snapshots strip http_cache
+    const bigBlob = Buffer.alloc(512 * 1024, 0x42);
+    db.sqlite
+      .prepare(
+        "INSERT INTO http_cache (cache_key, status_code, content_type, body, fetched_at, expires_at) VALUES (?, 200, 'image/jpeg', ?, ?, ?)",
+      )
+      .run("proxy:test:blob", bigBlob, Date.now(), Date.now() + 60_000);
+
     // Download full backup .zip
     const backupRes = await app.request("/api/system/backup", {
       headers: { Cookie: cookie },
@@ -287,6 +295,11 @@ describe("Phase 6: Custom themes, wallpapers, custom CSS, keybindings, and WAL b
     assert.ok(names.has("blomboard.db"));
     assert.ok(names.has(`uploads/${wp.filename}`));
     assert.ok(names.has("widgets/custom.backup-widget/index.js"));
+    const backedUpDb = zipEntries.find((e) => e.name === "blomboard.db")!;
+    assert.ok(
+      backedUpDb.content.length < bigBlob.length,
+      "Backup blomboard.db should exclude ephemeral http_cache BLOBs",
+    );
 
     // Corrupt current state: change title, delete custom theme & custom widget, clear wallpaper
     await app.request("/api/settings", {

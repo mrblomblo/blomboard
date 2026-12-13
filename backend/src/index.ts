@@ -5,6 +5,7 @@ import { loadConfig } from "./config.js";
 import { openDatabase } from "./db/connection.js";
 import { loadOrCreateSecretKey } from "./db/crypto.js";
 import { seedDemoData } from "./db/demoSeed.js";
+import { pruneHttpCache } from "./routes/proxy.js";
 import { cleanupOrphanAudioUploads } from "./services/audioUpload.js";
 import { cleanupOrphanUploads } from "./services/favicon.js";
 import { cleanupOrphanWallpapers } from "./services/wallpaper.js";
@@ -28,6 +29,14 @@ function main(): void {
     cleanupOrphanUploads(db.sqlite, config.uploadsDir);
     cleanupOrphanAudioUploads(db.sqlite, config.uploadsDir);
     cleanupOrphanWallpapers(db.sqlite, config.uploadsDir);
+    const prunedCache = pruneHttpCache(db.sqlite);
+    if (prunedCache >= 50) {
+      try {
+        db.sqlite.exec("VACUUM;");
+      } catch {
+        // Best-effort reclaim of bloated http_cache pages
+      }
+    }
   }
 
   if (config.demoMode && !db.isOnboarded()) {
