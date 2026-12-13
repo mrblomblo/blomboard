@@ -4,6 +4,7 @@ import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { openDatabase } from "./db/connection.js";
 import { loadOrCreateSecretKey } from "./db/crypto.js";
+import { seedDemoData } from "./db/demoSeed.js";
 import { cleanupOrphanAudioUploads } from "./services/audioUpload.js";
 import { cleanupOrphanUploads } from "./services/favicon.js";
 import { cleanupOrphanWallpapers } from "./services/wallpaper.js";
@@ -30,12 +31,7 @@ function main(): void {
   }
 
   if (config.demoMode && !db.isOnboarded()) {
-    db.updateGeneralSettings({
-      siteTitle: "Blomboard (Demo)",
-      secureMode: false,
-      layoutPreset: "minimal",
-    });
-    db.setOnboarded(true);
+    seedDemoData(db);
   }
 
   const app = createApp({ db, config, secretKey });

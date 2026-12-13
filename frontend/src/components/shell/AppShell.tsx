@@ -254,7 +254,14 @@ const BoardWorkspace: Component = () => {
           <Show
             when={app.state.auth?.authenticated}
             fallback={
-              <Show when={!app.state.auth?.demoMode}>
+              <Show
+                when={!app.state.auth?.demoMode}
+                fallback={
+                  <span class="bb-dock-item text-tertiary cursor-default">
+                    Demo mode (read-only)
+                  </span>
+                }
+              >
                 <button
                   type="button"
                   class="bb-dock-item"

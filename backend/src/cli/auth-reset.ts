@@ -1,8 +1,8 @@
 import readline from "node:readline";
 import { PasswordSchema, UsernameSchema } from "@blomboard/shared";
-import { loadConfig } from "../src/config.js";
-import { openDatabase } from "../src/db/connection.js";
-import { hashPassword } from "../src/db/crypto.js";
+import { loadConfig } from "../config.js";
+import { openDatabase } from "../db/connection.js";
+import { hashPassword } from "../db/crypto.js";
 
 function parseArgs(argv: string[]): {
   username?: string;

@@ -9,7 +9,7 @@
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test src/__tests__/*.test.ts",
-    "auth:reset": "tsx scripts/auth-reset.ts"
+    "auth:reset": "node dist/cli/auth-reset.js"
   },
   "dependencies": {
     "@blomboard/shared": "0.1.0",

@@ -1,0 +1,27 @@
+# Blomboard systemd user service
+#
+# Install for automatic start on login:
+#   mkdir -p ~/.config/systemd/user
+#   cp scripts/blomboard.service.example ~/.config/systemd/user/blomboard.service
+#   # Edit WorkingDirectory and ExecStart paths below to match your clone path
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now blomboard.service
+#
+# Optional: keep running after logout:
+#   loginctl enable-linger "$USER"
+
+[Unit]
+Description=Blomboard Self-Hosted Startpage & Widget Dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/blomboard
+EnvironmentFile=-/path/to/blomboard/.env
+ExecStart=/usr/bin/env node /path/to/blomboard/backend/dist/index.js
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
